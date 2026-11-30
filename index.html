@@ -929,6 +929,10 @@
     { baslik: "40. Yok olan dinazorlar", kapakDosya: "1796020632045.jpg", kapakUrl: "./resimler/1796020632045.jpg", anlatim: "Yıllar sonra gökyüzünde süzülen ne olduğu belirsiz bazı yaratıkların yarattığı korku aynı ormanda dostça hep birlikte yaşayan dinazor kolonisinin içinde ayrışmaya yol açar. Bu ayrışma bir biri ile savaşmaya kadar gider. Bir hiç uğruna yapılan bu savaş onların yok olmalarına sebep olur.\nİşte bu hikâye, dostluğun ve barışın paha biçilmez değerini; savaşın ise ne denli yıkıcı sonuçlar doğurabileceğini anlatan acı bir ders niteliğinde. Açgözlülüğün, bencilliğin ve bölünmüşlüğün insan ruhunda açtığı derin yaraları hatırlatan bu öykü, gelecek nesillere aktarılacak bir uyarı olarak hafızalarda yerini aldı.", satisUrl: "", okuUrl: "", dinleUrl: "" }
   ];
 
+  function temizDosyaAdi(ad) {
+    return String(ad || "").replace(/[\u200e\u200f\u202a-\u202e]/g, "").trim();
+  }
+
   function htmlOznitelikGuvenli(metin) {
     return String(metin || "")
       .replace(/&/g, "&amp;")
@@ -939,14 +943,16 @@
   }
 
   function kapakHataYonet(imgEl, dosyaAdi) {
+    const temizAdi = temizDosyaAdi(dosyaAdi);
     const asama = Number(imgEl.dataset.fallbackStep || "0");
-    if (asama === 0) {
+    if (asama === 0 && temizAdi) {
       imgEl.dataset.fallbackStep = "1";
-      imgEl.src = `./${dosyaAdi}`;
-    } else if (asama === 1) {
+      imgEl.src = `./${temizAdi}`;
+    } else if (asama === 1 && temizAdi) {
       imgEl.dataset.fallbackStep = "2";
-      imgEl.src = `./kapaklar/romanlar/${dosyaAdi}`;
+      imgEl.src = `./kapaklar/romanlar/${temizAdi}`;
     } else {
+      imgEl.onerror = null;
       imgEl.style.display = "none";
       const yerTutucu = imgEl.nextElementSibling;
       if (yerTutucu) yerTutucu.style.display = "flex";
@@ -968,7 +974,9 @@
   function okumaAyarlariniUygula() {
     const pb = aktifParaBirimi();
     const dil = aktifOkumaDili();
-    localStorage.setItem('ilyas_kitap_ayarlari', JSON.stringify({ paraBirimi: pb.kod, okumaDili: dil.kod }));
+    try {
+      localStorage.setItem('ilyas_kitap_ayarlari', JSON.stringify({ paraBirimi: pb.kod, okumaDili: dil.kod }));
+    } catch (e) {}
 
     koleksiyonKartlariniCiz('romanlar-vitrin', ROMAN_KITAPLARI, 'Roman');
     koleksiyonKartlariniCiz('siirler-vitrin', SIIR_KITAPLARI, 'Şarkı ve Şiir Kitabı');
@@ -1006,6 +1014,17 @@
     );
   }
 
+  function kitapButonTiklandi(btnEl, secenekAdi) {
+    const kart = btnEl ? btnEl.closest('.kitap-kart') : null;
+    if (!kart) return;
+    kitapSecenekIslem(
+      kart.dataset.kat || '',
+      kart.dataset.baslik || '',
+      secenekAdi,
+      kart.dataset.url || ''
+    );
+  }
+
   function koleksiyonKartlariniCiz(hedefId, liste, kategoriEtiketi) {
     const kapsayici = document.getElementById(hedefId);
     if (!kapsayici) return;
@@ -1013,24 +1032,27 @@
     const dil = aktifOkumaDili();
 
     kapsayici.innerHTML = liste.map(kitap => {
-      const safeKat = htmlOznitelikGuvenli(kategoriEtiketi);
-      const safeBaslik = htmlOznitelikGuvenli(kitap.baslik);
-      const safeSatis = htmlOznitelikGuvenli(kitap.satisUrl || "");
-      const safeOku = htmlOznitelikGuvenli(kitap.okuUrl || "");
-      const safeDinle = htmlOznitelikGuvenli(kitap.dinleUrl || "");
-      const dosyaAdi = kitap.kapakDosya || (kitap.kapakUrl ? kitap.kapakUrl.split('/').pop() : '');
-      const safeDosyaAdi = htmlOznitelikGuvenli(dosyaAdi);
-      const kapakHtml = kitap.kapakUrl
+      const hamDosyaAdi = temizDosyaAdi(kitap.kapakDosya || (kitap.kapakUrl ? kitap.kapakUrl.split('/').pop() : ''));
+      const kapakYolu = hamDosyaAdi ? `./resimler/${hamDosyaAdi}` : temizDosyaAdi(kitap.kapakUrl || '');
+      const safeKatAttr = htmlOznitelikGuvenli(kategoriEtiketi);
+      const safeBaslikAttr = htmlOznitelikGuvenli(kitap.baslik);
+      const safeSatisAttr = htmlOznitelikGuvenli(kitap.satisUrl || "");
+      const safeOkuAttr = htmlOznitelikGuvenli(kitap.okuUrl || "");
+      const safeDinleAttr = htmlOznitelikGuvenli(kitap.dinleUrl || "");
+      const safeKapakAttr = htmlOznitelikGuvenli(kapakYolu);
+      const safeDosyaAttr = htmlOznitelikGuvenli(hamDosyaAdi);
+
+      const kapakHtml = kapakYolu
         ? `
-          <img src="${htmlOznitelikGuvenli(kitap.kapakUrl)}" alt="${safeBaslik} kapak" class="kitap-kapak" data-fallback-step="0" onerror="kapakHataYonet(this, '${safeDosyaAdi}')">
+          <img src="${safeKapakAttr}" alt="${safeBaslikAttr} kapak" class="kitap-kapak" data-fallback-step="0" onerror="kapakHataYonet(this, '${safeDosyaAttr}')">
           <div class="kapak-yer-tutucu" style="display:none;">
             <span>🖼️ Kapak Görseli Henüz Yüklenmedi</span>
-            <code>./resimler/${safeDosyaAdi}</code>
+            <code>./resimler/${safeDosyaAttr}</code>
           </div>
         `
         : '';
       return `
-        <div class="kitap-kart">
+        <div class="kitap-kart" data-kat="${safeKatAttr}" data-baslik="${safeBaslikAttr}" data-satis="${safeSatisAttr}" data-oku="${safeOkuAttr}" data-dinle="${safeDinleAttr}">
           <div>
             ${kapakHtml}
             <span class="badge">${kategoriEtiketi}</span>
@@ -1040,9 +1062,9 @@
             <p class="kitap-anlatim">${kitap.anlatim}</p>
           </div>
           <div class="kitap-aksiyonlar">
-            <button type="button" class="btn ghost" onclick="kitapSecenekIslem(&quot;${safeKat}&quot;,&quot;${safeBaslik}&quot;,&quot;Kitabı Satın Al&quot;,&quot;${safeSatis}&quot;)">Kitabı Satın Al</button>
-            <button type="button" class="btn ghost" onclick="kitapSecenekIslem(&quot;${safeKat}&quot;,&quot;${safeBaslik}&quot;,&quot;E-Satış Oku Satın Al&quot;,&quot;${safeOku}&quot;)">E-Satış Oku Satın Al</button>
-            <button type="button" class="btn ghost" onclick="kitapSecenekIslem(&quot;${safeKat}&quot;,&quot;${safeBaslik}&quot;,&quot;Dinle Satın Al&quot;,&quot;${safeDinle}&quot;)">Dinle Satın Al</button>
+            <button type="button" class="btn ghost" onclick="kitapSecenekIslem(this.closest('.kitap-kart').dataset.kat, this.closest('.kitap-kart').dataset.baslik, 'Kitabı Satın Al', this.closest('.kitap-kart').dataset.satis)">Kitabı Satın Al</button>
+            <button type="button" class="btn ghost" onclick="kitapSecenekIslem(this.closest('.kitap-kart').dataset.kat, this.closest('.kitap-kart').dataset.baslik, 'E-Satış Oku Satın Al', this.closest('.kitap-kart').dataset.oku)">E-Satış Oku Satın Al</button>
+            <button type="button" class="btn ghost" onclick="kitapSecenekIslem(this.closest('.kitap-kart').dataset.kat, this.closest('.kitap-kart').dataset.baslik, 'Dinle Satın Al', this.closest('.kitap-kart').dataset.dinle)">Dinle Satın Al</button>
           </div>
         </div>
       `;
@@ -1397,15 +1419,17 @@
   }
 
   function okumaAyarlariniYukle() {
-    const kayit = JSON.parse(localStorage.getItem('ilyas_kitap_ayarlari') || 'null');
-    if (kayit) {
-      if (kayit.paraBirimi && PARA_BIRIMLERI[kayit.paraBirimi]) {
-        document.getElementById('kitapParaBirimiSecim').value = kayit.paraBirimi;
+    try {
+      const kayit = JSON.parse(localStorage.getItem('ilyas_kitap_ayarlari') || 'null');
+      if (kayit) {
+        if (kayit.paraBirimi && PARA_BIRIMLERI[kayit.paraBirimi]) {
+          document.getElementById('kitapParaBirimiSecim').value = kayit.paraBirimi;
+        }
+        if (kayit.okumaDili && OKUMA_DILLERI[kayit.okumaDili]) {
+          document.getElementById('kitapOkumaDiliSecim').value = kayit.okumaDili;
+        }
       }
-      if (kayit.okumaDili && OKUMA_DILLERI[kayit.okumaDili]) {
-        document.getElementById('kitapOkumaDiliSecim').value = kayit.okumaDili;
-      }
-    }
+    } catch (e) {}
     okumaAyarlariniUygula();
   }
 
