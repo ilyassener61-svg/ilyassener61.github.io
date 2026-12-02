@@ -100,6 +100,34 @@
   .card h3{font-size:1.1rem;margin-bottom:8px; color: var(--accent2);}
   .card p{color:#cccccc;font-size:.9rem;line-height:1.6; font-weight: 400;}
 
+  .akis-not-karti{
+    background: rgba(23, 26, 33, 0.9);
+    border: 1px solid rgba(201, 162, 39, 0.35);
+    border-left: 4px solid var(--accent2);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    text-shadow: none;
+  }
+  .akis-tarih{
+    display: block;
+    font-size: 0.8rem;
+    color: var(--accent2);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .akis-baslik{
+    color: #fff;
+    font-size: 1.02rem;
+    margin-bottom: 6px;
+  }
+  .akis-metin{
+    color: #d4d7dd;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    white-space: pre-line;
+  }
+
   .okuma-bar{
     background: rgba(20, 23, 30, 0.9);
     border: 1px solid rgba(201, 162, 39, 0.35);
@@ -196,10 +224,11 @@
   .btn:hover{background:var(--accent); color:#111;}
   .btn.ghost{background:rgba(15, 17, 21, 0.5);color:var(--accent2);border:1px solid var(--accent)}
 
-  .mini-input, .mini-select{
+  .mini-input, .mini-select, .mini-textarea{
     width:100%; background:#1e222b; border:1px solid #444; border-radius:8px;
     padding:9px 11px; color:#fff; font-size:0.9rem; margin-top:10px; font-family:inherit;
   }
+  .mini-textarea{min-height:80px; resize:vertical;}
   .mini-list{list-style:none; margin-top:12px; display:flex; flex-direction:column; gap:8px;}
   .mini-list li{
     background:#171a21; border:1px solid #2a2f3a; border-radius:8px;
@@ -324,16 +353,10 @@
 
   <div class="nav-group">
     <span>👥 Topluluk &amp; Etkileşim</span>
-    <a href="#" data-page="topluluk" data-topic="Sizden gelenler">Sizden gelenler</a>
-    <a href="#" data-page="topluluk" data-topic="Günlük akış">Günlük akış</a>
-    <a href="#" data-page="topluluk" data-topic="Gönderi">Gönderi</a>
-    <a href="#" data-page="topluluk" data-topic="Hikaye ekle">Hikaye ekle</a>
-    <a href="#" data-page="topluluk" data-topic="Yorumlar">Yorumlar</a>
-    <a href="#" data-page="topluluk" data-topic="Mesaj ve yanıtlar">Mesaj ve yanıtlar</a>
-    <a href="#" data-page="topluluk" data-topic="Takip et">Takip et</a>
-    <a href="#" data-page="topluluk" data-topic="Gruplar">Gruplar</a>
-    <a href="#" data-page="topluluk" data-topic="Beğenme ve paylaşım sayısı">Beğenme ve paylaşım sayısı</a>
-    <a href="#" data-page="topluluk" data-topic="Paylaşım ve yeniden kullanım">Paylaşım ve yeniden kullanım</a>
+    <a href="#" data-page="topluluk" data-topic="Günlük akış" data-target-el="bolum-gunluk-akis">Günlük akış</a>
+    <a href="#" data-page="topluluk" data-topic="Sizden gelenler" data-target-el="bolum-sizden-gelenler">Sizden gelenler</a>
+    <a href="#" data-page="topluluk" data-topic="Mesaj ve yanıtlar" data-target-el="bolum-mesaj-yanitlar">Mesaj ve yanıtlar</a>
+    <a href="#" data-page="topluluk" data-topic="Takip et" data-target-el="bolum-takip-et">Takip et</a>
   </div>
 
   <div class="nav-group">
@@ -435,14 +458,14 @@
     </div>
     <div class="grid">
       <div class="card" data-eser-key="cocuk-sarkilari">
-  <img src="./resimler/1796020559253.jpg" alt="Çocuk Şarkıları kapak" class="kitap-kapak">
-  <h3>Çocuk Şarkıları</h3>
-  <p>Çocuk kitapları ve hikâyeleriyle uyumlu neşeli ve öğretici şarkılar.</p>
-  <span class="badge">Çocuk Müziği</span><br>
-  <button type="button" class="btn ghost" onclick="eserDetayAc('cocuk-sarkilari')">Dinle</button>
-</div>
+        <img src="./resimler/1796020559253.jpg" alt="Çocuk Şarkıları kapak" class="kitap-kapak">
+        <h3>Çocuk Şarkıları</h3>
+        <p>Çocuk kitapları ve hikâyeleriyle uyumlu neşeli ve öğretici şarkılar.</p>
+        <span class="badge">Çocuk Müziği</span><br>
+        <button type="button" class="btn ghost" onclick="eserDetayAc('cocuk-sarkilari')">Dinle</button>
+      </div>
 
-            <div class="card" data-eser-key="cocuk-filmleri">
+      <div class="card" data-eser-key="cocuk-filmleri">
         <img src="./resimler/1796074874800.jpg" alt="Çocuk Filmleri kapak" class="kitap-kapak" data-fallback-step="0" onerror="kapakHataYonet(this, 'cocuk-filmleri.jpg')">
         <div class="kapak-yer-tutucu" style="display:none;">
           <span>🖼️ Kapak Görseli Henüz Yüklenmedi</span>
@@ -489,6 +512,7 @@
         <span class="badge">Ses Kayıtları</span><br>
         <button type="button" class="btn ghost" onclick="eserDetayAc('muzik')">Dinle</button>
       </div>
+
       <div class="card" data-eser-key="resimler">
         <h3>Resimler</h3>
         <p>Fotoğraf, çizim, kapak ve görsel tasarım çalışmalarının galerisi.</p>
@@ -523,18 +547,72 @@
 
   <section class="page" id="topluluk">
     <h2>Topluluk &amp; Etkileşim</h2>
-    <p class="sub">Okuyucularınızla etkileşime geçin, geri bildirimleri yönetin.</p>
+    <p class="sub">Sade ve kontrollü okuma akışı: günlük yazılar yorumsuz okunur, mesajlar formdan iletilir, site e-posta veya WhatsApp ile takip edilir.</p>
+
+    <div class="card" id="bolum-gunluk-akis">
+      <h3>📝 Günlük Akış</h3>
+      <p style="margin-bottom:14px;">Yazılarım, şiir notlarım ve duyurularım burada yer alır. Okuyucular yazıları okuyabilir; altında açık yorum alanı bulunmaz.</p>
+
+      <div id="gunlukAkisListesi"></div>
+
+      <div class="admin-only-box" style="border-top:1px solid rgba(201,162,39,0.25); padding-top:14px; margin-top:16px;">
+        <strong style="color:var(--accent2); font-size:0.9rem;">Yazar Paylaşım Alanı (Yönetici Modu)</strong>
+        <input type="text" id="akisBaslikInput" class="mini-input" placeholder="Paylaşım başlığı (ör. Yeni Şiir Notu)">
+        <textarea id="akisMetinInput" class="mini-textarea" placeholder="Günlük akışa ekleyeceğiniz yazı veya duyuruyu yazın..."></textarea>
+        <button type="button" class="btn" onclick="gunlukAkisEkle()">Günlük Akışa Ekle</button>
+        <div id="akisDurumNotu" class="durum-notu"></div>
+      </div>
+    </div>
+
     <div class="grid">
-      <div class="card"><h3>Sizden gelenler</h3><p>Okuyucu mesajları ve öneriler.</p><button type="button" class="btn ghost">Gelen Kutusu</button></div>
-      <div class="card"><h3>Günlük akış</h3><p>Günlük yazılar ve paylaşımlar.</p><button type="button" class="btn ghost">Akışı Aç</button></div>
-      <div class="card"><h3>Gönderi</h3><p>Yeni bir gönderi oluşturun ve paylaşın.</p><button type="button" class="btn ghost">Gönderi Oluştur</button></div>
-      <div class="card"><h3>Hikaye ekle</h3><p>Kısa hikâye veya güncelleme paylaşın.</p><button type="button" class="btn ghost">Hikaye Ekle</button></div>
-      <div class="card"><h3>Yorumlar</h3><p>Eser yorumlarını onaylayın veya yanıtlayın.</p><button type="button" class="btn ghost">Yorumları Yönet</button></div>
-      <div class="card"><h3>Mesaj ve yanıtlar</h3><p>Doğrudan mesajları ve yanıtları görüntüleyin.</p><button type="button" class="btn ghost">Mesajlar</button></div>
-      <div class="card"><h3>Takip et</h3><p>Takip ettiğiniz ve sizi takip edenler.</p><button type="button" class="btn ghost">Listeler</button></div>
-      <div class="card"><h3>Gruplar</h3><p>Okuyucu gruplarını yönetin.</p><button type="button" class="btn ghost">Gruplar</button></div>
-      <div class="card"><h3>Beğenme ve paylaşım sayısı</h3><p>Etkileşim istatistikleri.</p><button type="button" class="btn ghost">İstatistikler</button></div>
-      <div class="card"><h3>Paylaşım ve yeniden kullanım</h3><p>İçerik kullanım izinleri.</p><button type="button" class="btn ghost">İzinler</button></div>
+      <div class="card" id="bolum-sizden-gelenler">
+        <h3>💌 Sizden Gelenler</h3>
+        <p>Okuyuculardan gelen ve paylaşmaya uygun görülen mesaj ve notlar. Kendi mesajınızı veya paylaşım önerinizi iletişim formundan gönderebilirsiniz.</p>
+
+        <div id="sizdenGelenlerListesi" style="margin-top:12px;"></div>
+
+        <div class="admin-only-box" style="border-top:1px solid rgba(201,162,39,0.2); padding-top:12px; margin-top:12px;">
+          <input type="text" id="sizdenGelenKisiInput" class="mini-input" placeholder="Gönderen adı veya rumuz (ör. Bir Okuyucu)">
+          <textarea id="sizdenGelenMesajInput" class="mini-textarea" placeholder="Onaylayıp yayınlayacağınız okuyucu mesajı..."></textarea>
+          <button type="button" class="btn ghost" onclick="sizdenGelenEkle()">Onaylı Mesaj Ekle</button>
+        </div>
+
+        <button type="button" class="btn" onclick="openPage('iletisim'); mesajFormunaAktar('Sizden Gelenler — Paylaşım / Mesaj:\n');">Mesaj / Öneri Gönder</button>
+      </div>
+
+      <div class="card" id="bolum-mesaj-yanitlar">
+        <h3>✉️ Mesaj ve Yanıtlar</h3>
+        <p>Bana doğrudan mesaj bırakmak, kitap/eser sorusu iletmek veya dönüş almak için iletişim formunu kullanabilirsiniz.</p>
+        <button type="button" class="btn" onclick="openPage('iletisim'); mesajFormunaAktar('Doğrudan Mesaj:\n');">İletişim Formuna Git</button>
+      </div>
+
+      <div class="card" id="bolum-takip-et">
+        <h3>🔔 Siteyi Takip Et</h3>
+        <p>Yeni günlük akış yazıları ve kitap duyurularından haberdar olmak için e-posta adresinizi bırakabilir veya WhatsApp iletişim hatlarını kullanabilirsiniz.</p>
+
+        <form id="siteTakipForm" action="https://formspree.io/f/xwloadgv" method="POST" style="margin-top:12px;">
+          <input type="hidden" name="konu" value="Yeni Site Takipçisi (Takip Et)">
+          <input type="email" name="email" class="mini-input" style="margin-top:0;" placeholder="E-posta adresiniz" required>
+          <button type="submit" class="btn">Takip Et</button>
+        </form>
+        <div id="takipDurumNotu" class="durum-notu"></div>
+
+        <div class="iletisim-liste" style="margin-top:14px;">
+          <a href="https://wa.me/905517309638" target="_blank">📱 WhatsApp (TR): +90 551 730 96 38</a>
+          <a href="https://wa.me/46739786837" target="_blank">📱 WhatsApp (SE): +46 73 978 68 37</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="yonetici-bar">
+      <div>
+        <strong style="color:var(--accent2);">✍️ Yazar / Yönetici Günlük Akış Kontrolü</strong>
+        <p id="toplulukYoneticiDurumu" style="color:#cccccc; font-size:0.85rem; margin-top:4px;">Yeni günlük akış yazısı eklemek veya onaylı okuyucu notu yayınlamak için yönetici modunu açabilirsiniz.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn ghost" id="toplulukAdminAcBtn" style="margin-top:0;" onclick="yoneticiModuAc()">Yönetici Modunu Aç</button>
+        <button type="button" class="btn ghost" id="toplulukAdminKapatBtn" style="margin-top:0; display:none;" onclick="yoneticiModuKapat()">Modu Kilitle</button>
+      </div>
     </div>
   </section>
 
@@ -789,6 +867,7 @@
         <p>Sık kullanılan sayfa ve işlemlere tek tıkla erişin.</p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
           <button type="button" class="btn ghost" style="margin-top:0;" onclick="openPage('eserler')">Eserlerim</button>
+          <button type="button" class="btn ghost" style="margin-top:0;" onclick="openPage('topluluk'); highlightTarget('bolum-gunluk-akis');">Günlük Akış</button>
           <button type="button" class="btn ghost" style="margin-top:0;" onclick="openPage('hesabim'); highlightTarget('kart-profil-duzenle');">Profil &amp; Hesap</button>
           <button type="button" class="btn ghost" style="margin-top:0;" onclick="openPage('hayat-hikayesi')">Hayat Hikâyesi</button>
           <button type="button" class="btn ghost" style="margin-top:0;" onclick="openPage('iletisim'); highlightTarget('iletisim-form-kutu');">İletişim</button>
@@ -817,6 +896,21 @@
   const YONETICI_SIFRESI = "İlyas6157Yeter";
   let yoneticiAktif = false;
   let aktifModalKonu = "";
+
+  const VARSAYILAN_GUNLUK_AKIS = [
+    {
+      tarih: "2 Aralık 2026",
+      baslik: "Kalemin Dilinden — Yeni Düzen",
+      metin: "Web sayfamız daha sade, okunaklı ve kontrollü bir yapıya kavuştu. Günlük notlarımı ve yeni duyurularımı buradan paylaşacağım; yorum kutusu olmadan dilediğiniz zaman okuyabilir ve mesaj formundan bana ulaşabilirsiniz."
+    }
+  ];
+
+  const VARSAYILAN_SIZDEN_GELENLER = [
+    {
+      kisi: "Bir Okuyucu",
+      mesaj: "Şiirlerinizdeki memleket özlemi ve çocuk kitaplarınızdaki sıcak anlatım çok içten. Kaleminize sağlık."
+    }
+  ];
 
   const PARA_BIRIMLERI = {
     "TRY": { sembol: "₺", etiket: "TRY" },
@@ -888,7 +982,7 @@
     }
   ];
 
-    const SIIR_KITAPLARI = [
+  const SIIR_KITAPLARI = [
     { baslik: "1. Yavrularım", kapakDosya: "Screenshot_2026-11-28-12-31-01-877_com.android.chrome~2.jpg", kapakUrl: "./resimler/Screenshot_2026-11-28-12-31-01-877_com.android.chrome~2.jpg", anlatim: "Dünya telaşında yorgun düşerken dizim,\nGözlerinizde saklı benim en parlak izim.\nÖmrüm size feda, canım size emanet,\nSiz gülün ki cihanda kopsun en güzel kıyamet.", satisUrl: "", okuUrl: "", dinleUrl: "" },
     { baslik: "2. Sensiz Olmuyor", kapakDosya: "Screenshot_2026-11-28-12-29-15-639_com.android.chrome~2.jpg", kapakUrl: "./resimler/Screenshot_2026-11-28-12-29-15-639_com.android.chrome~2.jpg", anlatim: "Nereye baksam gölgen, nereye gitsem sesin,\nAldığım her nefeste sen varsın, sen nefessin.\nSaatler durdu sanki, takvimler hep o günde,\nSensiz olmuyor bu can, bu fani Dünya'da.", satisUrl: "", okuUrl: "", dinleUrl: "" },
     { baslik: "3. Arayanım Yok Soranım Yok", kapakDosya: "Screenshot_2026-11-28-12-31-34-792_com.android.chrome~3.jpg", kapakUrl: "./resimler/Screenshot_2026-11-28-12-31-34-792_com.android.chrome~3.jpg", anlatim: "Eski dostlar el oldu, kapılar sürgülendi,\nGönül sofram kırıldı, hüzünlerle demlendi.\nBir selamın yükü ağır mı geldi dosta?\nArayanım yok artık, ruhum derin bir yasta.", satisUrl: "", okuUrl: "", dinleUrl: "" },
@@ -1112,7 +1206,7 @@
       maddeler: COCUK_KITAPLARI.map(k => k.baslik),
       konu: "Çocuk kitapları serisi hakkında bilgi / sipariş talebi: "
     },
-        "cocuk-filmleri": {
+    "cocuk-filmleri": {
       baslik: "Çocuk Filmleri",
       gorselDosya: "cocuk-filmleri.jpg",
       gorselUrl: "./resimler/cocuk-filmleri.jpg",
@@ -1190,6 +1284,17 @@
     }
   }
 
+  function mesajFormunaAktar(onMetin) {
+    const mesajAlani = document.getElementById('iletisimMesajTextarea');
+    if (onMetin && mesajAlani && !mesajAlani.value.trim()) {
+      mesajAlani.value = onMetin;
+    }
+    highlightTarget('iletisim-form-kutu');
+    if (mesajAlani) {
+      setTimeout(() => mesajAlani.focus(), 250);
+    }
+  }
+
   function showBolumBilgi(baslik, aciklama, konuMetni = "", maddeler = []) {
     aktifModalKonu = konuMetni;
     document.getElementById('modalBaslik').textContent = baslik;
@@ -1224,15 +1329,38 @@
   function modalTalepYonlendir() {
     openPage('iletisim');
     closeBolumModal();
-    const formKutu = document.getElementById('iletisim-form-kutu');
-    const mesajAlani = document.getElementById('iletisimMesajTextarea');
-    if (aktifModalKonu && mesajAlani && !mesajAlani.value.trim()) {
-      mesajAlani.value = aktifModalKonu;
+    mesajFormunaAktar(aktifModalKonu);
+  }
+
+  function yoneticiArayuzunuGuncelle() {
+    const acBtn = document.getElementById('adminAcBtn');
+    const kapatBtn = document.getElementById('adminKapatBtn');
+    const durumMetni = document.getElementById('yoneticiDurumMetni');
+    const tAcBtn = document.getElementById('toplulukAdminAcBtn');
+    const tKapatBtn = document.getElementById('toplulukAdminKapatBtn');
+    const tDurumMetni = document.getElementById('toplulukYoneticiDurumu');
+
+    if (yoneticiAktif) {
+      document.body.classList.add('admin-active');
+      if (acBtn) acBtn.style.display = 'none';
+      if (kapatBtn) kapatBtn.style.display = 'inline-block';
+      if (durumMetni) durumMetni.textContent = '✓ Yönetici modu açık: güncelleme, dosya önizleme, engelleme ve onay ayarlarını düzenleyebilirsiniz.';
+      if (tAcBtn) tAcBtn.style.display = 'none';
+      if (tKapatBtn) tKapatBtn.style.display = 'inline-block';
+      if (tDurumMetni) tDurumMetni.textContent = '✓ Yönetici modu açık: yeni günlük akış yazısı ekleyebilir ve onaylı okuyucu notlarını yönetebilirsiniz.';
+    } else {
+      document.body.classList.remove('admin-active');
+      if (acBtn) acBtn.style.display = 'inline-block';
+      if (kapatBtn) kapatBtn.style.display = 'none';
+      if (durumMetni) durumMetni.textContent = 'Güncelleme, dosya yükleme, engellemeler ve onay ayarları yalnızca yöneticiye açıktır.';
+      if (tAcBtn) tAcBtn.style.display = 'inline-block';
+      if (tKapatBtn) tKapatBtn.style.display = 'none';
+      if (tDurumMetni) tDurumMetni.textContent = 'Yeni günlük akış yazısı eklemek veya onaylı okuyucu notu yayınlamak için yönetici modunu açabilirsiniz.';
     }
-    highlightTarget('iletisim-form-kutu');
-    if (formKutu && mesajAlani) {
-      setTimeout(() => mesajAlani.focus(), 250);
-    }
+    guncellemeCiz();
+    engelCiz();
+    gunlukAkisCiz();
+    sizdenGelenlerCiz();
   }
 
   function yoneticiModuAc() {
@@ -1240,12 +1368,7 @@
     if (girilen === null) return;
     if (girilen === YONETICI_SIFRESI) {
       yoneticiAktif = true;
-      document.body.classList.add('admin-active');
-      document.getElementById('adminAcBtn').style.display = 'none';
-      document.getElementById('adminKapatBtn').style.display = 'inline-block';
-      document.getElementById('yoneticiDurumMetni').textContent = '✓ Yönetici modu açık: güncelleme, dosya önizleme, engelleme ve onay ayarlarını düzenleyebilirsiniz.';
-      guncellemeCiz();
-      engelCiz();
+      yoneticiArayuzunuGuncelle();
     } else {
       alert("Yönetici kodu hatalı.");
     }
@@ -1253,12 +1376,124 @@
 
   function yoneticiModuKapat() {
     yoneticiAktif = false;
-    document.body.classList.remove('admin-active');
-    document.getElementById('adminAcBtn').style.display = 'inline-block';
-    document.getElementById('adminKapatBtn').style.display = 'none';
-    document.getElementById('yoneticiDurumMetni').textContent = 'Güncelleme, dosya yükleme, engellemeler ve onay ayarları yalnızca yöneticiye açıktır.';
-    guncellemeCiz();
-    engelCiz();
+    yoneticiArayuzunuGuncelle();
+  }
+
+  function gunlukAkisGetir() {
+    try {
+      const kayit = JSON.parse(localStorage.getItem('ilyas_gunluk_akis') || 'null');
+      if (Array.isArray(kayit) && kayit.length) return kayit;
+    } catch (e) {}
+    return VARSAYILAN_GUNLUK_AKIS.slice();
+  }
+
+  function gunlukAkisCiz() {
+    const kapsayici = document.getElementById('gunlukAkisListesi');
+    if (!kapsayici) return;
+    const liste = gunlukAkisGetir();
+    kapsayici.innerHTML = liste.map((notItem, idx) => {
+      const silBtn = yoneticiAktif
+        ? `<button type="button" class="btn ghost" style="margin-top:10px;padding:4px 10px;font-size:0.78rem;" onclick="gunlukAkisSil(${idx})">Yazıyı Sil</button>`
+        : '';
+      return `
+        <article class="akis-not-karti">
+          <span class="akis-tarih">${htmlOznitelikGuvenli(notItem.tarih)}</span>
+          <h4 class="akis-baslik">${htmlOznitelikGuvenli(notItem.baslik)}</h4>
+          <p class="akis-metin">${htmlOznitelikGuvenli(notItem.metin)}</p>
+          ${silBtn}
+        </article>
+      `;
+    }).join('');
+  }
+
+  function gunlukAkisEkle() {
+    if (!yoneticiAktif) return;
+    const baslikInp = document.getElementById('akisBaslikInput');
+    const metinInp = document.getElementById('akisMetinInput');
+    const durumEl = document.getElementById('akisDurumNotu');
+    const baslik = baslikInp.value.trim();
+    const metin = metinInp.value.trim();
+    if (!metin) {
+      if (durumEl) durumEl.textContent = 'Lütfen paylaşım metni yazın.';
+      return;
+    }
+    const bugun = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const liste = gunlukAkisGetir();
+    liste.unshift({
+      tarih: bugun,
+      baslik: baslik || "Günlük Not",
+      metin
+    });
+    localStorage.setItem('ilyas_gunluk_akis', JSON.stringify(liste));
+    baslikInp.value = '';
+    metinInp.value = '';
+    if (durumEl) durumEl.textContent = '✓ Günlük akış yazısı eklendi.';
+    gunlukAkisCiz();
+  }
+
+  function gunlukAkisSil(idx) {
+    if (!yoneticiAktif) return;
+    const liste = gunlukAkisGetir();
+    liste.splice(idx, 1);
+    localStorage.setItem('ilyas_gunluk_akis', JSON.stringify(liste));
+    gunlukAkisCiz();
+  }
+
+  function sizdenGelenlerGetir() {
+    try {
+      const kayit = JSON.parse(localStorage.getItem('ilyas_sizden_gelenler') || 'null');
+      if (Array.isArray(kayit) && kayit.length) return kayit;
+    } catch (e) {}
+    return VARSAYILAN_SIZDEN_GELENLER.slice();
+  }
+
+  function sizdenGelenlerCiz() {
+    const kapsayici = document.getElementById('sizdenGelenlerListesi');
+    if (!kapsayici) return;
+    const liste = sizdenGelenlerGetir();
+    kapsayici.innerHTML = liste.map((item, idx) => {
+      const silBtn = yoneticiAktif
+        ? `<button type="button" class="btn ghost" style="margin-top:8px;padding:4px 10px;font-size:0.75rem;" onclick="sizdenGelenSil(${idx})">Kaldır</button>`
+        : '';
+      return `
+        <div class="akis-not-karti" style="margin-bottom:10px;">
+          <p class="akis-metin">“${htmlOznitelikGuvenli(item.mesaj)}”</p>
+          <span class="akis-tarih" style="margin-top:6px; margin-bottom:0;">— ${htmlOznitelikGuvenli(item.kisi || 'Okuyucu')}</span>
+          ${silBtn}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function sizdenGelenEkle() {
+    if (!yoneticiAktif) return;
+    const kisiInp = document.getElementById('sizdenGelenKisiInput');
+    const mesajInp = document.getElementById('sizdenGelenMesajInput');
+    const kisi = kisiInp.value.trim() || "Okuyucu";
+    const mesaj = mesajInp.value.trim();
+    if (!mesaj) return;
+    const liste = sizdenGelenlerGetir();
+    liste.unshift({ kisi, mesaj });
+    localStorage.setItem('ilyas_sizden_gelenler', JSON.stringify(liste));
+    kisiInp.value = '';
+    mesajInp.value = '';
+    sizdenGelenlerCiz();
+  }
+
+  function sizdenGelenSil(idx) {
+    if (!yoneticiAktif) return;
+    const liste = sizdenGelenlerGetir();
+    liste.splice(idx, 1);
+    localStorage.setItem('ilyas_sizden_gelenler', JSON.stringify(liste));
+    sizdenGelenlerCiz();
+  }
+
+  const takipForm = document.getElementById('siteTakipForm');
+  if (takipForm) {
+    takipForm.addEventListener('submit', () => {
+      const durumEl = document.getElementById('takipDurumNotu');
+      if (durumEl) durumEl.textContent = '✓ Takip talebiniz iletiliyor...';
+    });
   }
 
   document.querySelectorAll('aside a[data-page]').forEach(link => {
@@ -1495,6 +1730,8 @@
   tercihYukle();
   engelCiz();
   paylasimOnayYukle();
+  gunlukAkisCiz();
+  sizdenGelenlerCiz();
 </script>
 
 <div id="google_translate_element" style="display:none;"></div>
