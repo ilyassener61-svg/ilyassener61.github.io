@@ -1825,17 +1825,9 @@ function googleTranslateElementInit() {
   }
 </script>
 <script>
-document.addEventListener("contextmenu", function (e) {
-  e.preventDefault();
-});
-
-document.addEventListener("dragstart", function (e) {
-  e.preventDefault();
-});
-</script>
-<script>
 function kategoriGoster(kategori) {
   const anahtar = (kategori || "tumu").toLowerCase().trim();
+
   const gruplar = {
     romanlar: ["bolum-romanlar", "romanlar-vitrin"],
     siirler: ["bolum-siirler", "siirler-vitrin"],
@@ -1910,7 +1902,7 @@ function kategoriGoster(kategori) {
   if (aktifElemanlar[0]) {
     setTimeout(function () {
       aktifElemanlar[0].scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 60);
+    }, 80);
   }
 }
 
@@ -1957,7 +1949,7 @@ document.addEventListener("click", function (e) {
       elemanVeAltiniAc(hedef);
       setTimeout(function () {
         hedef.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 60);
+      }, 80);
     }
     if (typeof menuyuKapat === "function") menuyuKapat();
   } else if (typeof menuyuKapat === "function") {
