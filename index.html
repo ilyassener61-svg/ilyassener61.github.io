@@ -1712,14 +1712,23 @@
   window.addEventListener('blur', () => document.body.classList.add('screen-guard-blur'));
   window.addEventListener('focus', () => document.body.classList.remove('screen-guard-blur'));
 
-  okumaAyarlariniYukle();
-  profilBilgileriniYukle();
-  guncellemeCiz();
-  tercihYukle();
-  engelCiz();
-  paylasimOnayYukle();
-  gunlukAkisCiz();
-  sizdenGelenlerCiz();
+  [
+  () => okumaAyarlariniYukle(),
+  () => profilBilgileriniYukle(),
+  () => guncellemeCiz(),
+  () => tercihYukle(),
+  () => engelCiz(),
+  () => paylasimOnayYukle(),
+  () => gunlukAkisCiz(),
+  () => sizdenGelenlerCiz()
+].forEach((fn) => {
+  try {
+    fn();
+  } catch (e) {
+    console.warn("Başlangıç adımı atlandı:", e);
+  }
+});
+
 koleksiyonKartlariniCiz("romanlar-vitrin", ROMAN_KITAPLARI, "Roman");
 koleksiyonKartlariniCiz("siirler-vitrin", SIIR_KITAPLARI, "Şiir");
 koleksiyonKartlariniCiz("cocuk-kitaplari-vitrin", COCUK_KITAPLARI, "Çocuk Kitabı");
