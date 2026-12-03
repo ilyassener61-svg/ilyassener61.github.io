@@ -1828,5 +1828,18 @@ document.addEventListener("dragstart", function (e) {
   e.preventDefault();
 });
 </script>
+ <script>
+  function filtrele(secim) {
+    const bloklar = document.querySelectorAll('.icerik-blogu');
+    bloklar.forEach(blok => {
+      const kategori = blok.getAttribute('data-kategori');
+      if (secim === 'hepsi' || kategori === secim) {
+        blok.style.display = 'block';
+      } else {
+        blok.style.display = 'none';
+      }
+    });
+  }
+ </script> 
 </body>
 </html>
