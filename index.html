@@ -1869,9 +1869,19 @@ function kategoriGoster(kategori) {
     });
   });
 
+  function elemanVeAltiniAc(el) {
+    if (!el) return;
+    el.style.display = "";
+    el.querySelectorAll("*").forEach(function (alt) {
+      if (alt.style && alt.style.display === "none") {
+        alt.style.display = "";
+      }
+    });
+  }
+
   if (anahtar === "tumu" || anahtar === "hepsi" || anahtar === "all") {
     tumElemanlar.forEach(function (el) {
-      el.style.display = "";
+      elemanVeAltiniAc(el);
     });
     menuyuKapat();
     return;
@@ -1887,18 +1897,21 @@ function kategoriGoster(kategori) {
 
   tumElemanlar.forEach(function (el) {
     const aktifMi = aktifElemanlar.includes(el);
-    el.style.display = aktifMi ? "" : "none";
-
     if (aktifMi) {
+      elemanVeAltiniAc(el);
       const ustGrid = el.closest(".grid");
       if (ustGrid) ustGrid.style.display = "";
+    } else {
+      el.style.display = "none";
     }
   });
 
   menuyuKapat();
 
   if (aktifElemanlar[0]) {
-    aktifElemanlar[0].scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(function () {
+      aktifElemanlar[0].scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
   }
 }
 
@@ -1942,8 +1955,10 @@ document.addEventListener("click", function (e) {
   } else if (hedefElId) {
     const hedef = document.getElementById(hedefElId);
     if (hedef) {
-      hedef.style.display = "";
-      hedef.scrollIntoView({ behavior: "smooth", block: "start" });
+      elemanVeAltiniAc(hedef);
+      setTimeout(function () {
+        hedef.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
     }
     if (typeof menuyuKapat === "function") menuyuKapat();
   } else if (typeof menuyuKapat === "function") {
