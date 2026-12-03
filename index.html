@@ -1834,29 +1834,40 @@ document.addEventListener("dragstart", function (e) {
 });
 </script>
 <script>
-  function kategoriGoster(kategori) {
-    const gruplar = {
-      romanlar: ['bolum-romanlar', 'romanlar-vitrin'],
-      siirler: ['bolum-siirler', 'siirler-vitrin'],
-      cocuk: ['bolum-cocuk-kitaplari', 'cocuk-kitaplari-vitrin']
-    };
+function kategoriGoster(kategori) {
+  const gruplar = {
+    romanlar: ["bolum-romanlar", "romanlar-vitrin"],
+    siirler: ["bolum-siirler", "siirler-vitrin"],
+    cocuk: ["bolum-cocuk-kitaplari", "cocuk-kitaplari-vitrin"]
+  };
 
-    const tumIdler = [
-      ...gruplar.romanlar,
-      ...gruplar.siirler,
-      ...gruplar.cocuk
-    ];
+  const tumIdler = Object.values(gruplar).flat();
 
-    tumIdler.forEach(id => {
+  if (!kategori || kategori === "tumu" || kategori === "hepsi") {
+    tumIdler.forEach((id) => {
       const el = document.getElementById(id);
-      if (!el) return;
-      if (kategori === 'hepsi') {
-        el.style.display = '';
-      } else {
-        el.style.display = gruplar[kategori].includes(id) ? '' : 'none';
-      }
+      if (el) el.style.display = "";
     });
+    return;
   }
+
+  const aktifIdler = gruplar[kategori] || [];
+
+  tumIdler.forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = aktifIdler.includes(id) ? "" : "none";
+  });
+
+  document.querySelectorAll(".menu-acik, .nav-open, .drawer-open").forEach((m) => {
+    m.classList.remove("menu-acik", "nav-open", "drawer-open");
+  });
+
+  if (aktifIdler[0]) {
+    const hedef = document.getElementById(aktifIdler[0]);
+    if (hedef) hedef.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
 </script>
 </body>
 </html>
