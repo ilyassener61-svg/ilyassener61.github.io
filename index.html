@@ -433,7 +433,12 @@
         <span class="badge">400+ Beste</span>
       </div>
     </div>
-
+<div class="kategori-filtre-bar" style="margin: 14px 0; display: flex; gap: 8px; flex-wrap: wrap;">
+  <button type="button" class="btn ghost" onclick="kategoriGoster('hepsi')">Tümü</button>
+  <button type="button" class="btn ghost" onclick="kategoriGoster('romanlar')">Romanlar</button>
+  <button type="button" class="btn ghost" onclick="kategoriGoster('siirler')">Şiirler</button>
+  <button type="button" class="btn ghost" onclick="kategoriGoster('cocuk')">Çocuk Kitapları</button>
+</div>
     <div class="koleksiyon-baslik" id="bolum-romanlar">
       <span>📚 Romanlar (7 Roman)</span>
       <span class="badge">Kapak Görselli · Kitap · E-Satış · Dinle</span>
@@ -1107,7 +1112,7 @@
     const selYan = document.getElementById('language-select');
     if (selYan) selYan.value = langCode;
   }
-
+â
   function translatePage(lang) {
     if (lang === 'tr') {
       document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
@@ -1828,18 +1833,30 @@ document.addEventListener("dragstart", function (e) {
   e.preventDefault();
 });
 </script>
- <script>
-  function filtrele(secim) {
-    const bloklar = document.querySelectorAll('.icerik-blogu');
-    bloklar.forEach(blok => {
-      const kategori = blok.getAttribute('data-kategori');
-      if (secim === 'hepsi' || kategori === secim) {
-        blok.style.display = 'block';
+<script>
+  function kategoriGoster(kategori) {
+    const gruplar = {
+      romanlar: ['bolum-romanlar', 'romanlar-vitrin'],
+      siirler: ['bolum-siirler', 'siirler-vitrin'],
+      cocuk: ['bolum-cocuk-kitaplari', 'cocuk-kitaplari-vitrin']
+    };
+
+    const tumIdler = [
+      ...gruplar.romanlar,
+      ...gruplar.siirler,
+      ...gruplar.cocuk
+    ];
+
+    tumIdler.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (kategori === 'hepsi') {
+        el.style.display = '';
       } else {
-        blok.style.display = 'none';
+        el.style.display = gruplar[kategori].includes(id) ? '' : 'none';
       }
     });
   }
- </script> 
+</script>
 </body>
 </html>
