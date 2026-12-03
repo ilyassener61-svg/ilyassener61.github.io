@@ -1843,30 +1843,38 @@ function kategoriGoster(kategori) {
 
   const tumIdler = Object.values(gruplar).flat();
 
+  // "tumu" veya "hepsi" seçilirse tüm bölümleri geri getir
   if (!kategori || kategori === "tumu" || kategori === "hepsi") {
-    tumIdler.forEach((id) => {
+    tumIdler.forEach(function (id) {
       const el = document.getElementById(id);
-      if (el) el.style.display = "";
+      if (el) el.style.display = "block";
     });
+    menuyuKapat();
     return;
   }
 
-  const aktifIdler = gruplar[kategori] || [];
+  const aktifIdler = gruplar[kategori];
+  if (!aktifIdler) return;
 
-  tumIdler.forEach((id) => {
+  // Seçilen kategoriyi aç, diğer tüm kategorileri gizle
+  tumIdler.forEach(function (id) {
     const el = document.getElementById(id);
     if (!el) return;
-    el.style.display = aktifIdler.includes(id) ? "" : "none";
+    el.style.display = aktifIdler.includes(id) ? "block" : "none";
   });
 
-  document.querySelectorAll(".menu-acik, .nav-open, .drawer-open").forEach((m) => {
-    m.classList.remove("menu-acik", "nav-open", "drawer-open");
-  });
+  menuyuKapat();
 
-  if (aktifIdler[0]) {
-    const hedef = document.getElementById(aktifIdler[0]);
-    if (hedef) hedef.scrollIntoView({ behavior: "smooth", block: "start" });
+  const hedef = document.getElementById(aktifIdler[0]);
+  if (hedef) {
+    hedef.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+}
+
+function menuyuKapat() {
+  document.querySelectorAll(".menu-acik, .nav-open, .drawer-open, .open, .active-menu").forEach(function (el) {
+    el.classList.remove("menu-acik", "nav-open", "drawer-open", "open", "active-menu");
+  });
 }
 </script>
 </body>
