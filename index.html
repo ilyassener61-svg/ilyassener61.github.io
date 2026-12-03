@@ -439,84 +439,87 @@
   <button type="button" class="btn ghost" onclick="kategoriGoster('siirler')">Şiirler</button>
   <button type="button" class="btn ghost" onclick="kategoriGoster('cocuk')">Çocuk Kitapları</button>
 </div>
-    <div class="koleksiyon-baslik" id="bolum-romanlar">
-      <span>📚 Romanlar (7 Roman)</span>
-      <span class="badge">Kapak Görselli · Kitap · E-Satış · Dinle</span>
-    </div>
-    <div id="romanlar-vitrin" class="grid"></div>
+            <div class="koleksiyon-baslik" id="bolum-romanlar">
+          <span>📚 Romanlar (7 Roman)</span>
+          <span class="badge">Kapak Görselli · Kitap · E-Satış · Dinle</span>
+        </div>
+        <div id="romanlar-vitrin" class="grid"></div>
 
-    <div class="koleksiyon-baslik" id="bolum-siirler">
-      <span>✒️ Şarkı ve Şiir Kitapları (15 Kitap)</span>
-      <span class="badge">Kitap · E-Satış · Dinle</span>
-    </div>
-    <div id="siirler-vitrin" class="grid"></div>
+        <div class="koleksiyon-baslik" id="bolum-siirler">
+          <span>✒️ Şarkı ve Şiir Kitapları (15 Kitap)</span>
+          <span class="badge">Kitap · E-Satış · Dinle</span>
+        </div>
+        <div id="siirler-vitrin" class="grid"></div>
 
-    <div class="koleksiyon-baslik" id="bolum-cocuk-kitaplari">
-      <span>🧸 Çocuk Kitapları (40 Çocuk Kitabı)</span>
-      <span class="badge">Kapak Görselli · Kitap · E-Satış · Dinle</span>
-    </div>
-    <div id="cocuk-kitaplari-vitrin" class="grid"></div>
+        <div class="koleksiyon-baslik" id="bolum-cocuk-kitaplari">
+          <span>🧸 Çocuk Kitapları (40 Çocuk Kitabı)</span>
+          <span class="badge">Kapak Görselli · Kitap · E-Satış · Dinle</span>
+        </div>
+        <div id="cocuk-kitaplari-vitrin" class="grid"></div>
 
-    <div class="koleksiyon-baslik">
-      <span>🎵 Diğer Eser Bölümleri</span>
-      <span class="badge">Şarkı · Film · Klip · Beste · Müzik</span>
-    </div>
-    <div class="grid">
-      <div class="card" data-eser-key="cocuk-sarkilari">
-        <img src="./resimler/1796020559253.jpg" alt="Çocuk Şarkıları kapak" class="kitap-kapak">
-        <h3>Çocuk Şarkıları</h3>
-        <p>Çocuk kitapları ve hikâyeleriyle uyumlu neşeli ve öğretici şarkılar.</p>
-        <span class="badge">Çocuk Müziği</span><br>
-        <button type="button" class="btn ghost" onclick="eserDetayAc('cocuk-sarkilari')">Dinle</button>
-      </div>
+        <div class="koleksiyon-baslik">
+          <span>🎵 Diğer Eser Bölümleri</span>
+          <span class="badge">Şarkı · Film · Klip · Beste · Müzik</span>
+        </div>
+        <div class="grid">
+          <div class="card" data-eser-key="cocuk-sarkilari">
+            <img src="./resimler/1796020559253.jpg" alt="Çocuk Şarkıları kapak" class="kitap-kapak">
+            <h3>Çocuk Şarkıları</h3>
+            <p>Çocuk kitapları ve hikâyeleriyle uyumlu neşeli ve öğretici şarkılar.</p>
+            <span class="badge">Çocuk Müziği</span><br>
+            <button type="button" class="btn ghost" onclick="eserDetayAc('cocuk-sarkilari')">İncele</button>
+          </div>
 
-      <div class="card" data-eser-key="cocuk-filmleri">
-        <img src="./resimler/1796074874800.jpg" alt="Çocuk Filmleri kapak" class="kitap-kapak" data-fallback-step="0" onerror="kapakHataYonet(this, 'cocuk-filmleri.jpg')">
-        <h3>Çocuk Filmleri</h3>
-        <p>Minik izleyiciler için hazırlanan görsel hikâye ve kısa film çalışmaları.</p>
-        <span class="badge">Görsel Anlatı</span><br>
-        <button type="button" class="btn ghost" onclick="eserDetayAc('cocuk-filmleri')">İzle</button>
-      </div>
+          <div class="card" data-eser-key="cocuk-filmleri">
+            <img src="./resimler/1796074874800.jpg" alt="Çocuk Filmleri kapak" class="kitap-kapak">
+            <h3>Çocuk Filmleri</h3>
+            <p>Minik izleyiciler için hazırlanan görsel hikâye ve kısa film çalışmaları.</p>
+            <span class="badge">Görsel Anlatı</span><br>
+            <button type="button" class="btn ghost" onclick="eserDetayAc('cocuk-filmleri')">İncele</button>
+          </div>
 
-      <div class="card" data-eser-key="klipler">
-        <img src="./resimler/1796074890056.jpg" alt="Klipler kapak" class="kitap-kapak" data-fallback-step="0" onerror="kapakHataYonet(this, 'klipler.jpg')">
-      </div>
-      <div class="card" data-eser-key="bestelerim">
-        <img src="./resimler/1796074898947.jpg" alt="Bestelerim kapak" class="kitap-kapak" data-fallback-step="0" onerror="kapakHataYonet(this, 'bestelerim.jpg')">
-          
-        <h3>Bestelerim</h3>
-        <p>Sözü ve müziğiyle öne çıkan özgün besteler ve ezgi çalışmaları.</p>
-        <span class="badge">400+ Beste</span><br>
-        <button type="button" class="btn ghost" onclick="eserDetayAc('bestelerim')">İncele</button>
+          <div class="card" data-eser-key="klipler">
+            <img src="./resimler/1796074890056.jpg" alt="Klipler kapak" class="kitap-kapak">
+            <h3>Klipler</h3>
+            <p>Şiir, şarkı ve beste çalışmalarının görsel klip paylaşımları.</p>
+            <span class="badge">Video Klip</span><br>
+            <button type="button" class="btn ghost" onclick="eserDetayAc('klipler')">İzle</button>
+          </div>
 
-      <div class="card" data-eser-key="muzik">
-        <img src="./resimler/1796074905977.jpg" alt="Müzik kapak" class="kitap-kapak" data-fallback-step="0" onerror="kapakHataYonet(this, 'muzik.jpg')">
-        
-        <h3>Müzik</h3>
-        <p>Ses kayıtları, albüm ve dijital müzik paylaşımları.</p>
-        <span class="badge">Ses Kayıtları</span><br>
-        <button type="button" class="btn ghost" onclick="eserDetayAc('muzik')">Dinle</button>
-      </div>
+          <div class="card" data-eser-key="bestelerim">
+            <img src="./resimler/1796074898947.jpg" alt="Bestelerim kapak" class="kitap-kapak">
+            <h3>Bestelerim</h3>
+            <p>Sözü ve müziğiyle öne çıkan özgün besteler ve ezgi çalışmaları.</p>
+            <span class="badge">400+ Beste</span><br>
+            <button type="button" class="btn ghost" onclick="eserDetayAc('bestelerim')">İncele</button>
+          </div>
 
-      <div class="card" data-eser-key="resimler">
-        <h3>Resimler</h3>
-        <p>Fotoğraf, çizim, kapak ve görsel tasarım çalışmalarının galerisi.</p>
-        <span class="badge">Galeri</span><br>
-        <button type="button" class="btn ghost" onclick="galeriAc(); highlightTarget('galeri-icerik');">Galeri</button>
-      </div>
-    </div>
+          <div class="card" data-eser-key="muzik">
+            <img src="./resimler/1796074905977.jpg" alt="Müzik kapak" class="kitap-kapak">
+            <h3>Müzik</h3>
+            <p>Ses kayıtları, albüm ve dijital müzik paylaşımları.</p>
+            <span class="badge">Ses Kayıtları</span><br>
+            <button type="button" class="btn ghost" onclick="eserDetayAc('muzik')">Dinle</button>
+          </div>
 
-    <div id="galeri-bolumu" class="card" style="margin-top: 24px; display: block;">
-      <h3>GALERİ</h3>
-      <p>Fotoğraf ve çizim galerisini açıp kapatabilirsiniz. Görseller <code>./resimler/</code> klasöründen yüklenir.</p>
-      <button id="galeri-ac-btn" type="button" onclick="galeriAc()" class="btn">Galeriyi Aç</button>
-      <button id="galeri-kapat-btn" type="button" onclick="galeriKapat()" class="btn" style="display: none;">Galeriyi Kapat</button>
+          <div class="card" data-eser-key="resimler">
+            <h3>Resimler</h3>
+            <p>Fotoğraf, çizim, kapak ve görsel tasarım çalışmalarının galerisi.</p>
+            <span class="badge">Galeri</span><br>
+            <button type="button" class="btn ghost" onclick="galeriAc(); highlightTarget('galeri-bolumu')">Galeriye Git</button>
+          </div>
+        </div>
 
-      <div id="galeri-icerik" style="display: none; margin-top: 16px;">
-        <div id="galeri-kutulari"></div>
-      </div>
-    </div>
-  </section>
+        <div id="galeri-bolumu" class="card" style="margin-top: 24px; display: block;">
+          <h3>GALERİ</h3>
+          <p>Fotoğraf ve çizim galerisini açıp kapatabilirsiniz. Görseller <code>./resimler/</code> klasöründen yüklenir.</p>
+          <button id="galeri-ac-btn" type="button" onclick="galeriAc()" class="btn">Galeriyi Aç</button>
+          <button id="galeri-kapat-btn" type="button" onclick="galeriKapat()" class="btn ghost">Galeriyi Kapat</button>
+          <div id="galeri-icerik" style="display: none; margin-top: 16px;">
+            <div id="galeri-kutulari"></div>
+          </div>
+        </div>
+      </section>
 
   <section class="page" id="magaza">
     <h2>Satış &amp; Sipariş</h2>
