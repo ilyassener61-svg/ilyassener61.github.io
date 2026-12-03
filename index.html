@@ -1837,7 +1837,6 @@ document.addEventListener("dragstart", function (e) {
 function kategoriGoster(kategori) {
   const anahtar = (kategori || "tumu").toLowerCase().trim();
 
-  // Her kategori için açılacak hedefler (id veya data-eser-key)
   const gruplar = {
     romanlar: ["bolum-romanlar", "romanlar-vitrin"],
     siirler: ["bolum-siirler", "siirler-vitrin"],
@@ -1850,7 +1849,6 @@ function kategoriGoster(kategori) {
     muzik: ["muzik"]
   };
 
-  // Tüm kontrol edilecek elemanları topla (id veya data-eser-key)
   const tumAnahtarlar = Object.values(gruplar).flat();
 
   function hedefElemanlariBul(ad) {
@@ -1871,7 +1869,6 @@ function kategoriGoster(kategori) {
     });
   });
 
-  // "tumu" veya "hepsi" seçilirse tümünü görünür yap
   if (anahtar === "tumu" || anahtar === "hepsi" || anahtar === "all") {
     tumElemanlar.forEach(function (el) {
       el.style.display = "";
@@ -1888,12 +1885,10 @@ function kategoriGoster(kategori) {
     });
   });
 
-  // Seçilenleri göster, diğerlerini gizle
   tumElemanlar.forEach(function (el) {
     const aktifMi = aktifElemanlar.includes(el);
     el.style.display = aktifMi ? "" : "none";
 
-    // Eğer kart "Diğer Eser Bölümleri" altındaysa o ana kapsayıcıyı da aç
     if (aktifMi) {
       const ustGrid = el.closest(".grid");
       if (ustGrid) ustGrid.style.display = "";
@@ -1912,6 +1907,54 @@ function menuyuKapat() {
     el.classList.remove("menu-acik", "nav-open", "drawer-open", "open", "active-menu");
   });
 }
-        </script>
+
+document.addEventListener("click", function (e) {
+  const link = e.target.closest("#sideMenu .nav-group a");
+  if (!link) return;
+
+  e.preventDefault();
+
+  const sayfaId = link.getAttribute("data-page");
+  const hedefElId = link.getAttribute("data-target-el");
+  const konu = (link.getAttribute("data-topic") || "").trim().toLowerCase();
+
+  if (sayfaId) {
+    document.querySelectorAll(".page").forEach(function (sayfa) {
+      sayfa.classList.toggle("active", sayfa.id === sayfaId);
+    });
+  }
+
+  const konuHaritasi = {
+    "romanlar": "romanlar",
+    "şiirler": "siirler",
+    "siirler": "siirler",
+    "çocuk kitapları": "cocuk",
+    "cocuk kitaplari": "cocuk",
+    "çocuk şarkıları": "cocuk-sarkilari",
+    "çocuk filmleri": "cocuk-filmleri",
+    "klipler": "klipler",
+    "bestelerim": "bestelerim",
+    "müzik": "muzik"
+  };
+
+  if (konuHaritasi[konu] && typeof kategoriGoster === "function") {
+    kategoriGoster(konuHaritasi[konu]);
+  } else if (hedefElId) {
+    const hedef = document.getElementById(hedefElId);
+    if (hedef) {
+      hedef.style.display = "";
+      hedef.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    if (typeof menuyuKapat === "function") menuyuKapat();
+  } else if (typeof menuyuKapat === "function") {
+    menuyuKapat();
+  }
+
+  const sideMenu = document.getElementById("sideMenu");
+  if (sideMenu) sideMenu.classList.remove("open");
+  const backdrop = document.getElementById("menuBackdrop");
+  if (backdrop) backdrop.classList.remove("open", "active");
+});
+</script>
 </body>
 </html>
