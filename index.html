@@ -1033,49 +1033,61 @@
   }
 
   function koleksiyonKartlariniCiz(hedefId, liste, kategoriEtiketi) {
-    const kapsayici = document.getElementById(hedefId);
-    if (!kapsayici) return;
-    const pb = aktifParaBirimi();
-    const dil = aktifOkumaDili();
+  const kapsayici = document.getElementById(hedefId);
+  if (!kapsayici) return;
+  const pb = aktifParaBirimi();
+  const dil = aktifOkumaDili();
 
-    kapsayici.innerHTML = liste.map(kitap => {
-      const hamDosyaAdi = temizDosyaAdi(kitap.kapakDosya || (kitap.kapakUrl ? kitap.kapakUrl.split('/').pop() : ''));
-      const kapakYolu = hamDosyaAdi ? `./resimler/${hamDosyaAdi}` : temizDosyaAdi(kitap.kapakUrl || '');
-      const safeKatAttr = htmlOznitelikGuvenli(kategoriEtiketi);
-      const safeBaslikAttr = htmlOznitelikGuvenli(kitap.baslik);
-      const safeSatisAttr = htmlOznitelikGuvenli(kitap.satisUrl || "");
-      const safeOkuAttr = htmlOznitelikGuvenli(kitap.okuUrl || "");
-      const safeDinleAttr = htmlOznitelikGuvenli(kitap.dinleUrl || "");
-      const safeKapakAttr = htmlOznitelikGuvenli(kapakYolu);
-      const safeDosyaAttr = htmlOznitelikGuvenli(hamDosyaAdi);
+  kapsayici.innerHTML = liste.map(kitap => {
+    // Resim yolunu doğrudan kapakUrl'den al, yoksa kapakDosya ile oluştur
+    let kapakYolu = "";
+    if (kitap.kapakUrl && kitap.kapakUrl.trim() !== "") {
+        kapakYolu = temizDosyaAdi(kitap.kapakUrl);
+    } else if (kitap.kapakDosya && kitap.kapakDosya.trim() !== "") {
+        kapakYolu = `./resimler/${temizDosyaAdi(kitap.kapakDosya)}`;
+    }
 
-      const kapakHtml = kapakYolu
-        ? `
-      <img src="${safeKapakAttr}" alt="${safeBaslikAttr} kapak" class="kitap-kapak" data-fallback-step="0" onerror="kapakHataYonet(this, '${safeDosyaAttr}')">
-      <div class="kapak-yer-tutucu" style="display:none;">
+    const safeKatAttr = htmlOznitelikGuvenli(kategoriEtiketi);
+    const safeBaslikAttr = htmlOznitelikGuvenli(kitap.baslik);
+    const safeSatisAttr = htmlOznitelikGuvenli(kitap.satisUrl || "");
+    const safeOkuAttr = htmlOznitelikGuvenli(kitap.okuUrl || "");
+    const safeDinleAttr = htmlOznitelikGuvenli(kitap.dinleUrl || "");
+    const safeKapakAttr = htmlOznitelikGuvenli(kapakYolu);
+
+    // Resim yüklenemezse sadece yer tutucuyu göster (hatalı yedek yolları kaldırıldı)
+    const kapakHtml = kapakYolu
+      ? `
+    <img src="${safeKapakAttr}" alt="${safeBaslikAttr} kapak" class="kitap-kapak" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+    <div class="kapak-yer-tutucu" style="display:none;">
       <span>🖼️ Kapak Görseli Henüz Yüklenmedi</span> 
-      <code>./resimler/${safeDosyaAttr}</code>
-      </div>
-        `
-        : '';
-      return `
-        <div class="kitap-kart" data-kat="${safeKatAttr}" data-baslik="${safeBaslikAttr}" data-satis="${safeSatisAttr}" data-oku="${safeOkuAttr}" data-dinle="${safeDinleAttr}">
-          <div>
-            ${kapakHtml}
-            <span class="badge">${kategoriEtiketi}</span>
-            <span class="badge">${pb.etiket} (${pb.sembol})</span>
-            <span class="badge">Dil: ${dil.ad}</span>
-            <h4>${kitap.baslik}</h4>
-            <p class="kitap-anlatim">${kitap.anlatim}</p>
-          </div>
-          <div class="kitap-aksiyonlar">
-            <button type="button" class="btn ghost" onclick="kitapSecenekIslem(this.closest('.kitap-kart').dataset.kat, this.closest('.kitap-kart').dataset.baslik, 'Kitabı Satın Al', this.closest('.kitap-kart').dataset.satis)">Kitabı Satın Al</button>
-            <button type="button" class="btn ghost" onclick="kitapSecenekIslem(this.closest('.kitap-kart').dataset.kat, this.closest('.kitap-kart').dataset.baslik, 'E-Satış Oku Satın Al', this.closest('.kitap-kart').dataset.oku)">E-Satış Oku Satın Al</button>
-            <button type="button" class="btn ghost" onclick="kitapSecenekIslem(this.closest('.kitap-kart').dataset.kat, this.closest('.kitap-kart').dataset.baslik, 'Dinle Satın Al', this.closest('.kitap-kart').dataset.dinle)">Dinle Satın Al</button>
-          </div>
-        </div>
+      <code>${safeKapakAttr}</code>
+    </div>
+      `
+      : `
+    <div class="kapak-yer-tutucu" style="display:flex;">
+      <span>🖼️ Kapak Görseli Henüz Yüklenmedi</span> 
+      <code>Kapak Dosyası Belirtilmemiş</code>
+    </div>
       `;
-    }).join('');
+
+    return `
+      <div class="kitap-kart" data-kat="${safeKatAttr}" data-baslik="${safeBaslikAttr}" data-satis="${safeSatisAttr}" data-oku="${safeOkuAttr}" data-dinle="${safeDinleAttr}">
+        <div>
+          ${kapakHtml}
+          <span class="badge">${kategoriEtiketi}</span>
+          <span class="badge">${pb.etiket} (${pb.sembol})</span>
+          <span class="badge">Dil: ${dil.ad}</span>
+          <h4>${kitap.baslik}</h4>
+          <p class="kitap-anlatim">${kitap.anlatim}</p>
+        </div>
+        <div class="kitap-aksiyonlar">
+          <button type="button" class="btn ghost" onclick="kitapSecenekIslem(this.closest('.kitap-kart').dataset.kat, this.closest('.kitap-kart').dataset.baslik, 'Kitabı Satın Al', this.closest('.kitap-kart').dataset.satis)">Kitabı Satın Al</button>
+          <button type="button" class="btn ghost" onclick="kitapSecenekIslem(this.closest('.kitap-kart').dataset.kat, this.closest('.kitap-kart').dataset.baslik, 'E-Satış Oku Satın Al', this.closest('.kitap-kart').dataset.oku)">E-Satış Oku Satın Al</button>
+          <button type="button" class="btn ghost" onclick="kitapSecenekIslem(this.closest('.kitap-kart').dataset.kat, this.closest('.kitap-kart').dataset.baslik, 'Dinle Satın Al', this.closest('.kitap-kart').dataset.dinle)">Dinle Satın Al</button>
+        </div>
+      </div>
+    `;
+  }).join('');
   }
 
   const ESER_DETAYLARI = {
