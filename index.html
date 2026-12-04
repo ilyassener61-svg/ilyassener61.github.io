@@ -1039,13 +1039,9 @@
   const dil = aktifOkumaDili();
 
   kapsayici.innerHTML = liste.map(kitap => {
-    // Resim yolunu doğrudan kapakUrl'den al, yoksa kapakDosya ile oluştur
-    let kapakYolu = "";
-    if (kitap.kapakUrl && kitap.kapakUrl.trim() !== "") {
-        kapakYolu = temizDosyaAdi(kitap.kapakUrl);
-    } else if (kitap.kapakDosya && kitap.kapakDosya.trim() !== "") {
-        kapakYolu = `./resimler/${temizDosyaAdi(kitap.kapakDosya)}`;
-    }
+    // Sadece kapakDosya adını alıp resimler klasörüne yönlendiriyoruz
+    const dosyaAdi = String(kitap.kapakDosya || "").trim();
+    const kapakYolu = dosyaAdi ? `./resimler/${dosyaAdi}` : "";
 
     const safeKatAttr = htmlOznitelikGuvenli(kategoriEtiketi);
     const safeBaslikAttr = htmlOznitelikGuvenli(kitap.baslik);
@@ -1054,19 +1050,18 @@
     const safeDinleAttr = htmlOznitelikGuvenli(kitap.dinleUrl || "");
     const safeKapakAttr = htmlOznitelikGuvenli(kapakYolu);
 
-    // Resim yüklenemezse sadece yer tutucuyu göster (hatalı yedek yolları kaldırıldı)
+    // Eğer kapak varsa resmi göster. Yer tutucuyu sadece resim yüklenemezse göster.
     const kapakHtml = kapakYolu
       ? `
     <img src="${safeKapakAttr}" alt="${safeBaslikAttr} kapak" class="kitap-kapak" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-    <div class="kapak-yer-tutucu" style="display:none;">
-      <span>🖼️ Kapak Görseli Henüz Yüklenmedi</span> 
+    <div class="kapak-yer-tutucu">
+      <span>🖼️ Kapak Bulunamadı</span> 
       <code>${safeKapakAttr}</code>
     </div>
       `
       : `
     <div class="kapak-yer-tutucu" style="display:flex;">
-      <span>🖼️ Kapak Görseli Henüz Yüklenmedi</span> 
-      <code>Kapak Dosyası Belirtilmemiş</code>
+      <span>🖼️ Kapak Yok</span> 
     </div>
       `;
 
@@ -1088,8 +1083,7 @@
       </div>
     `;
   }).join('');
-  }
-
+}
   const ESER_DETAYLARI = {
     "romanlar": {
       baslik: "Romanlar (7 Roman)",
