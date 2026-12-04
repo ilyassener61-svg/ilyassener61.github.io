@@ -1048,7 +1048,15 @@
       const safeKapakAttr = htmlOznitelikGuvenli(kapakYolu);
       const safeDosyaAttr = htmlOznitelikGuvenli(hamDosyaAdi);
 
-      const kapakHTML = kapakYolu ? `<img src="${safeKapakAttr}" alt="${safeBaslikAttr} kapak" class="kitap-kapak">` : "";
+      const kapakHtml = kapakYolu
+        ? `
+          <img src="${safeKapakAttr}" alt="${safeBaslikAttr} kapak" class="kitap-kapak" data-fallback-step="0" onerror="kapakHataYonet(this, '${safeDosyaAttr}')">
+          <div class="kapak-yer-tutucu" style="display:none;">
+            <span>🖼️ Kapak Görseli Henüz Yüklenmedi</span>
+            <code>./resimler/${safeDosyaAttr}</code>
+          </div>
+        `
+        : '';
       return `
         <div class="kitap-kart" data-kat="${safeKatAttr}" data-baslik="${safeBaslikAttr}" data-satis="${safeSatisAttr}" data-oku="${safeOkuAttr}" data-dinle="${safeDinleAttr}">
           <div>
@@ -1067,6 +1075,7 @@
         </div>
       `;
     }).join('');
+  }
   }
 
   const ESER_DETAYLARI = {
