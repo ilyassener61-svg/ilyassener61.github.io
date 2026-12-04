@@ -482,7 +482,7 @@
   </div>
 </div>
 
-    <div id="galeri-bolumu" class="card" style="margin-top: 24px; display: block;">
+      <div id="galeri-bolumu" class="card" style="margin-top: 24px; display: block;">
       <h3>GALERİ</h3>
       <p>Fotoğraf ve çizim galerisini açıp kapatabilirsiniz. Görseller <code>./resimler/</code> klasöründen yüklenir.</p>
       <button id="galeri-ac-btn" type="button" onclick="galeriAc()" class="btn">Galeriyi Aç</button>
@@ -963,6 +963,7 @@
       if (yerTutucu) yerTutucu.style.display = "flex";
     }
   }
+
   function aktifParaBirimi() {
     const sel = document.getElementById('kitapParaBirimiSecim');
     const kod = sel ? sel.value : 'TRY';
@@ -1075,7 +1076,6 @@
         </div>
       `;
     }).join('');
-  }
   }
 
   const ESER_DETAYLARI = {
@@ -1487,6 +1487,7 @@
 function googleTranslateElementInit() {
   new google.translate.TranslateElement({pageLanguage: 'tr'}, 'google_translate_element');
 }
+////////////////////////////Çizgi silinecek
 </script>
 <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
