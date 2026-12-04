@@ -955,11 +955,11 @@
       imgEl.src = `./${temizAdi}`;
     } else if (asama === 1 && temizAdi) {
       imgEl.dataset.fallbackStep = "2";
-      imgEl.src = `./kapaklar/romanlar/${temizAdi}`;
-    } else {
+      imgEl.src = `./kapaklar/romanlar/${temizAdi}`} else {
       imgEl.onerror = null;
       imgEl.style.display = "none";
-      
+      const yerTutucu = imgEl.nextElementSibling;
+      if (yerTutucu) yerTutucu.style.display = "flex";
     }
   }
 
