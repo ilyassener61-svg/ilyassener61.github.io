@@ -1562,6 +1562,143 @@ function googleTranslateElementInit() {
     }
   }
 </script>
+<script>
+function kategoriGoster(kategori) {
+  const anahtar = (kategori || "tumu").toLowerCase().trim();
 
+  const gruplar = {
+    romanlar: ["bolum-romanlar", "romanlar-vitrin"],
+    siirler: ["bolum-siirler", "siirler-vitrin"],
+    cocuk: ["bolum-cocuk-kitaplari", "cocuk-kitaplari-vitrin"],
+    "cocuk-kitaplari": ["bolum-cocuk-kitaplari", "cocuk-kitaplari-vitrin"],
+    "cocuk-sarkilari": ["cocuk-sarkilari"],
+    "cocuk-filmleri": ["cocuk-filmleri"],
+    klipler: ["klipler"],
+    bestelerim: ["bestelerim"],
+    muzik: ["muzik"]
+  };
+
+  const tumAnahtarlar = Object.values(gruplar).flat();
+
+  function hedefElemanlariBul(ad) {
+    const bulunanlar = [];
+    const byId = document.getElementById(ad);
+    if (byId) bulunanlar.push(byId);
+
+    document.querySelectorAll('[data-eser-key="' + ad + '"]').forEach(function (el) {
+      bulunanlar.push(el);
+    });
+    return bulunanlar;
+  }
+
+  const tumElemanlar = [];
+  tumAnahtarlar.forEach(function (ad) {
+    hedefElemanlariBul(ad).forEach(function (el) {
+      if (!tumElemanlar.includes(el)) tumElemanlar.push(el);
+    });
+  });
+
+  function elemanVeAltiniAc(el) {
+    if (!el) return;
+    el.style.display = "";
+    el.querySelectorAll("*").forEach(function (alt) {
+      if (alt.style && alt.style.display === "none") {
+        alt.style.display = "";
+      }
+    });
+  }
+
+  if (anahtar === "tumu" || anahtar === "hepsi" || anahtar === "all") {
+    tumElemanlar.forEach(function (el) {
+      elemanVeAltiniAc(el);
+    });
+    menuyuKapat();
+    return;
+  }
+
+  const aktifAdlar = gruplar[anahtar] || [anahtar];
+  const aktifElemanlar = [];
+  aktifAdlar.forEach(function (ad) {
+    hedefElemanlariBul(ad).forEach(function (el) {
+      if (!aktifElemanlar.includes(el)) aktifElemanlar.push(el);
+    });
+  });
+
+  tumElemanlar.forEach(function (el) {
+    const aktifMi = aktifElemanlar.includes(el);
+    if (aktifMi) {
+      elemanVeAltiniAc(el);
+      const ustGrid = el.closest(".grid");
+      if (ustGrid) ustGrid.style.display = "";
+    } else {
+      el.style.display = "none";
+    }
+  });
+
+  menuyuKapat();
+
+  if (aktifElemanlar[0]) {
+    setTimeout(function () {
+      aktifElemanlar[0].scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  }
+}
+
+function menuyuKapat() {
+  document.querySelectorAll(".menu-acik, .nav-open, .drawer-open, .open, .active-menu").forEach(function (el) {
+    el.classList.remove("menu-acik", "nav-open", "drawer-open", "open", "active-menu");
+  });
+}
+
+document.addEventListener("click", function (e) {
+  const link = e.target.closest("#sideMenu .nav-group a");
+  if (!link) return;
+
+  e.preventDefault();
+
+  const sayfaId = link.getAttribute("data-page");
+  const hedefElId = link.getAttribute("data-target-el");
+  const konu = (link.getAttribute("data-topic") || "").trim().toLowerCase();
+
+  if (sayfaId) {
+    document.querySelectorAll(".page").forEach(function (sayfa) {
+      sayfa.classList.toggle("active", sayfa.id === sayfaId);
+    });
+  }
+
+  const konuHaritasi = {
+    "romanlar": "romanlar",
+    "şiirler": "siirler",
+    "siirler": "siirler",
+    "çocuk kitapları": "cocuk",
+    "cocuk kitaplari": "cocuk",
+    "çocuk şarkıları": "cocuk-sarkilari",
+    "çocuk filmleri": "cocuk-filmleri",
+    "klipler": "klipler",
+    "bestelerim": "bestelerim",
+    "müzik": "muzik"
+  };
+
+  if (konuHaritasi[konu] && typeof kategoriGoster === "function") {
+    kategoriGoster(konuHaritasi[konu]);
+  } else if (hedefElId) {
+    const hedef = document.getElementById(hedefElId);
+    if (hedef) {
+      elemanVeAltiniAc(hedef);
+      setTimeout(function () {
+        hedef.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 80);
+    }
+    if (typeof menuyuKapat === "function") menuyuKapat();
+  } else if (typeof menuyuKapat === "function") {
+    menuyuKapat();
+  }
+
+  const sideMenu = document.getElementById("sideMenu");
+  if (sideMenu) sideMenu.classList.remove("open");
+  const backdrop = document.getElementById("menuBackdrop");
+  if (backdrop) backdrop.classList.remove("open", "active");
+});
+</script>
 </body>
 </html>
