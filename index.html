@@ -1054,7 +1054,7 @@
     const kapakHtml = kapakYolu
       ? `
     <img src="${safeKapakAttr}" alt="${safeBaslikAttr} kapak" class="kitap-kapak" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-    <div class="kapak-yer-tutucu">
+    <div class="kapak-yer-tutucu" style="display:none;">
       <span>🖼️ Kapak Bulunamadı</span> 
       <code>${safeKapakAttr}</code>
     </div>
