@@ -1975,7 +1975,205 @@ document.addEventListener("DOMContentLoaded", function () {
     baslat();
   }
 })();
+(function () {
+  var HIKAYE_ANAHTARI = "ilyas_hikaye_ekle_v1";
 
+  function hikayeleriAl() {
+    try {
+      var veri = JSON.parse(localStorage.getItem(HIKAYE_ANAHTARI));
+      return Array.isArray(veri) ? veri : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function hikayeleriYaz(liste) {
+    try {
+      localStorage.setItem(HIKAYE_ANAHTARI, JSON.stringify(liste));
+    } catch (e) {}
+  }
+
+  function hikayeMetinTemizle(metin) {
+    return String(metin || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function hikayeListeHtml(liste) {
+    if (!liste || liste.length === 0) {
+      return '<p style="opacity:0.75;font-size:0.9rem;margin:10px 0 0 0;">Henüz hikâye eklenmemiş.</p>';
+    }
+    var satirlar = [];
+    for (var i = 0; i < liste.length; i++) {
+      var h = liste[i];
+      satirlar.push(
+        '<div style="padding:10px;margin-top:8px;border-radius:8px;border:1px solid rgba(255,215,0,0.25);background:rgba(255,255,255,0.03);">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px;">' +
+            "<strong>" + hikayeMetinTemizle(h.baslik || "Adsız Hikâye") + "</strong>" +
+            '<span style="font-size:0.78rem;opacity:0.75;">' + hikayeMetinTemizle(h.tarih) + "</span>" +
+          "</div>" +
+          (h.tur
+            ? '<div style="font-size:0.78rem;opacity:0.8;margin-bottom:6px;">Tür: ' + hikayeMetinTemizle(h.tur) + "</div>"
+            : "") +
+          '<p style="margin:0 0 8px 0;white-space:pre-line;">' + hikayeMetinTemizle(h.icerik) + "</p>" +
+          '<button type="button" class="btn hikaye-sil" data-id="' + hikayeMetinTemizle(h.id) + '" style="padding:4px 10px;font-size:0.8rem;">Sil</button>' +
+        "</div>"
+      );
+    }
+    return satirlar.join("");
+  }
+
+  function hikayeEkranlariGuncelle() {
+    var liste = hikayeleriAl();
+    var html = hikayeListeHtml(liste);
+
+    var sayaclar = document.querySelectorAll(".hikaye-adet");
+    for (var i = 0; i < sayaclar.length; i++) {
+      sayaclar[i].textContent = String(liste.length);
+    }
+
+    var listeler = document.querySelectorAll(".hikaye-kayit-listesi");
+    for (var j = 0; j < listeler.length; j++) {
+      listeler[j].innerHTML = html;
+    }
+  }
+
+  function hikayeKutusuOlustur(liste) {
+    var alan = document.createElement("div");
+    alan.className = "hikaye-panel-alani";
+    alan.style.marginTop = "12px";
+    alan.addEventListener("click", function (e) {
+      e.stopPropagation();
+    });
+
+    alan.innerHTML =
+      '<p style="margin:0 0 8px 0;">Toplam Hikâye: <strong class="hikaye-adet">' + liste.length + "</strong></p>" +
+      '<input type="text" class="hikaye-baslik-giris" placeholder="Hikâye başlığı (isteğe bağlı)" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:inherit;" />' +
+      '<select class="hikaye-tur-giris" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(20,20,25,0.95);color:inherit;">' +
+        '<option value="">Tür seçin (isteğe bağlı)</option>' +
+        '<option value="Hikâye">Hikâye</option>' +
+        '<option value="Şiir">Şiir</option>' +
+        '<option value="Masal">Masal</option>' +
+        '<option value="Anı">Anı</option>' +
+      "</select>" +
+      '<textarea class="hikaye-metin-giris" rows="3" placeholder="Hikâyenizi buraya yazın..." style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:inherit;"></textarea>' +
+      '<button type="button" class="btn hikaye-ekle-tusu">Hikâye Ekle</button>' +
+      '<div class="hikaye-kayit-listesi">' + hikayeListeHtml(liste) + "</div>";
+
+    var ekleTusu = alan.querySelector(".hikaye-ekle-tusu");
+    if (ekleTusu) {
+      ekleTusu.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var baslikEl = alan.querySelector(".hikaye-baslik-giris");
+        var turEl = alan.querySelector(".hikaye-tur-giris");
+        var metinEl = alan.querySelector(".hikaye-metin-giris");
+        if (!metinEl) return;
+        var icerik = metinEl.value.trim();
+        if (!icerik) return;
+        var baslik = baslikEl ? baslikEl.value.trim() : "";
+        var tur = turEl ? turEl.value.trim() : "";
+
+        var yeni = {
+          id: "h_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          baslik: baslik,
+          tur: tur,
+          icerik: icerik,
+          tarih: new Date().toLocaleString("tr-TR", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          })
+        };
+
+        var mevcut = hikayeleriAl();
+        mevcut.unshift(yeni);
+        hikayeleriYaz(mevcut);
+
+        if (baslikEl) baslikEl.value = "";
+        if (turEl) turEl.value = "";
+        metinEl.value = "";
+        hikayeEkranlariGuncelle();
+      });
+    }
+
+    alan.addEventListener("click", function (e) {
+      var silTusu = e.target.closest(".hikaye-sil");
+      if (!silTusu) return;
+      e.stopPropagation();
+      var silinecekId = silTusu.getAttribute("data-id");
+      var kalan = hikayeleriAl().filter(function (item) {
+        return item.id !== silinecekId;
+      });
+      hikayeleriYaz(kalan);
+      hikayeEkranlariGuncelle();
+    });
+
+    return alan;
+  }
+
+  function hikayePencereKontrol() {
+    var liste = hikayeleriAl();
+    var tumKutular = Array.prototype.slice.call(
+      document.querySelectorAll("div, section, dialog, article")
+    );
+    var acikPencere = null;
+
+    for (var i = 0; i < tumKutular.length; i++) {
+      var el = tumKutular[i];
+      if (!el || el.id === "sideMenu" || (el.closest && el.closest("#sideMenu"))) continue;
+      var gorunur = el.offsetParent !== null || window.getComputedStyle(el).display !== "none";
+      if (!gorunur) continue;
+      var yazi = (el.textContent || "").trim();
+      var hikayeEslesme = yazi.indexOf("Hikaye ekle") !== -1 || yazi.indexOf("Hikâye ekle") !== -1;
+      if (hikayeEslesme && yazi.indexOf("Mesaj / Talep Gönder") !== -1 && yazi.length < 700) {
+        if (!acikPencere || yazi.length < (acikPencere.textContent || "").trim().length) {
+          acikPencere = el;
+        }
+      }
+    }
+
+    var eskiPaneller = document.querySelectorAll(".hikaye-panel-alani");
+    for (var j = 0; j < eskiPaneller.length; j++) {
+      if (!acikPencere || !acikPencere.contains(eskiPaneller[j])) {
+        eskiPaneller[j].parentNode.removeChild(eskiPaneller[j]);
+      }
+    }
+
+    if (acikPencere && !acikPencere.querySelector(".hikaye-panel-alani")) {
+      var hedefTus = null;
+      var tuslar = acikPencere.querySelectorAll("button");
+      for (var k = 0; k < tuslar.length; k++) {
+        if ((tuslar[k].textContent || "").indexOf("Mesaj / Talep Gönder") !== -1) {
+          hedefTus = tuslar[k];
+          break;
+        }
+      }
+      var panel = hikayeKutusuOlustur(liste);
+      if (hedefTus && hedefTus.parentNode) {
+        hedefTus.parentNode.insertBefore(panel, hedefTus);
+      } else {
+        acikPencere.appendChild(panel);
+      }
+    }
+  }
+
+  function hikayeBaslat() {
+    hikayePencereKontrol();
+    hikayeEkranlariGuncelle();
+    setInterval(hikayePencereKontrol, 350);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", hikayeBaslat);
+  } else {
+    hikayeBaslat();
+  }
+})();
+  
 </script>
 </body>
 </html>
