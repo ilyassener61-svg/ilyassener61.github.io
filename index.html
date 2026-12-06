@@ -2601,6 +2601,50 @@ document.addEventListener("DOMContentLoaded", function () {
     yorumBaslat();
   }
 })();
+  (function () {
+  function gunlukKapatButonuKontrol() {
+    var paneller = document.querySelectorAll(".gunluk-panel-alani");
+    for (var i = 0; i < paneller.length; i++) {
+      var panel = paneller[i];
+      if (!panel || panel.querySelector(".gunluk-kapat-tusu")) continue;
+
+      var kapatTusu = document.createElement("button");
+      kapatTusu.type = "button";
+      kapatTusu.className = "btn gunluk-kapat-tusu";
+      kapatTusu.textContent = "Kapat";
+      kapatTusu.style.marginTop = "12px";
+      kapatTusu.style.marginBottom = "16px";
+      kapatTusu.style.display = "inline-block";
+
+      kapatTusu.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var kutu = panel.closest("div, section, dialog, article");
+        var mevcutKapat = kutu
+          ? kutu.querySelector('[aria-label*="Kapat" i], [title*="Kapat" i], .close, .kapat')
+          : null;
+        if (mevcutKapat && typeof mevcutKapat.click === "function") {
+          mevcutKapat.click();
+          return;
+        }
+        if (kutu) {
+          kutu.style.display = "none";
+        }
+      });
+
+      panel.appendChild(kapatTusu);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      gunlukKapatButonuKontrol();
+      setInterval(gunlukKapatButonuKontrol, 500);
+    });
+  } else {
+    gunlukKapatButonuKontrol();
+    setInterval(gunlukKapatButonuKontrol, 500);
+  }
+})();
   
 </script>
 </body>
