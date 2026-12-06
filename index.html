@@ -2654,6 +2654,59 @@ document.addEventListener("DOMContentLoaded", function () {
   function mesajEkranlariniGuncelle() {
     var liste = mesajlariAl();
     var html = mesajListeHtml(liste);
+(function () {
+  var MESAJ_ANAHTARI = "ilyas_mesaj_yanitlar_v1";
+
+  function mesajlariAl() {
+    try {
+      var veri = JSON.parse(localStorage.getItem(MESAJ_ANAHTARI));
+      return Array.isArray(veri) ? veri : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function mesajlariYaz(liste) {
+    try {
+      localStorage.setItem(MESAJ_ANAHTARI, JSON.stringify(liste));
+    } catch (e) {}
+  }
+
+  function mesajMetinTemizle(metin) {
+    return String(metin || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function mesajListeHtml(liste) {
+    if (!liste || liste.length === 0) {
+      return '<p style="opacity:0.75;font-size:0.9rem;margin:10px 0 0 0;">Henüz mesaj veya yanıt eklenmemiş.</p>';
+    }
+    var satirlar = [];
+    for (var i = 0; i < liste.length; i++) {
+      var m = liste[i];
+      satirlar.push(
+        '<div style="padding:10px;margin-top:8px;border-radius:8px;border:1px solid rgba(255,215,0,0.25);background:rgba(255,255,255,0.03);">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px;">' +
+            "<strong>" + mesajMetinTemizle(m.gonderen || "Ziyaretçi") + "</strong>" +
+            '<span style="font-size:0.78rem;opacity:0.75;">' + mesajMetinTemizle(m.tarih) + "</span>" +
+          "</div>" +
+          (m.konu
+            ? '<div style="font-size:0.78rem;opacity:0.8;margin-bottom:6px;">Konu: ' + mesajMetinTemizle(m.konu) + "</div>"
+            : "") +
+          '<p style="margin:0 0 8px 0;white-space:pre-line;">' + mesajMetinTemizle(m.icerik) + "</p>" +
+          '<button type="button" class="btn mesaj-sil" data-id="' + mesajMetinTemizle(m.id) + '" style="padding:4px 10px;font-size:0.8rem;">Sil</button>' +
+        "</div>"
+      );
+    }
+    return satirlar.join("");
+  }
+
+  function mesajEkranlariniGuncelle() {
+    var liste = mesajlariAl();
+    var html = mesajListeHtml(liste);
 
     var sayaclar = document.querySelectorAll(".mesaj-adet");
     for (var i = 0; i < sayaclar.length; i++) {
@@ -2749,8 +2802,55 @@ document.addEventListener("DOMContentLoaded", function () {
       var gorunur = el.offsetParent !== null || window.getComputedStyle(el).display !== "none";
       if (!gorunur) continue;
       var yazi = (el.textContent || "").trim();
-      var mesajEslesme = yazi.indexOf("Mesaj ve yanıtlar") !== -1 || yazi.indexOf("Doğrudan mesajları") !== -1;
-      if (mesajEslesme && yazi.indexOf("Mesaj / Talep Gönder") !==
+      if (yazi.indexOf("Mesaj ve yanıtlar") !== -1 && yazi.indexOf("Mesaj / Talep Gönder") !== -1 && yazi.length < 650) {
+        if (!acikPencere || yazi.length < (acikPencere.textContent || "").trim().length) {
+          acikPencere = el;
+        }
+      }
+    }
+
+    var eskiPaneller = document.querySelectorAll(".mesaj-panel-alani");
+    for (var j = 0; j < eskiPaneller.length; j++) {
+      if (!acikPencere || !acikPencere.contains(eskiPaneller[j])) {
+        eskiPaneller[j].parentNode.removeChild(eskiPaneller[j]);
+      }
+    }
+
+    if (acikPencere && !acikPencere.querySelector(".mesaj-panel-alani")) {
+      acikPencere.style.maxHeight = "85vh";
+      acikPencere.style.overflowY = "auto";
+      acikPencere.style.webkitOverflowScrolling = "touch";
+      acikPencere.style.paddingBottom = "24px";
+
+      var hedefTus = null;
+      var tuslar = acikPencere.querySelectorAll("button");
+      for (var k = 0; k < tuslar.length; k++) {
+        if ((tuslar[k].textContent || "").indexOf("Mesaj / Talep Gönder") !== -1) {
+          hedefTus = tuslar[k];
+          break;
+        }
+      }
+      var panel = mesajKutusuOlustur(liste);
+      if (hedefTus && hedefTus.parentNode) {
+        hedefTus.parentNode.insertBefore(panel, hedefTus);
+      } else {
+        acikPencere.appendChild(panel);
+      }
+    }
+  }
+
+  function mesajBaslat() {
+    mesajPencereKontrol();
+    mesajEkranlariniGuncelle();
+    setInterval(mesajPencereKontrol, 800);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mesajBaslat);
+  } else {
+    mesajBaslat();
+  }
+})();
                                 
 </script>
 </body>
