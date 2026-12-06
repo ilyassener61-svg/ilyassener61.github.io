@@ -612,7 +612,10 @@
         <h3>Dosya yükleme</h3>
         <p>Görsel veya dosya önizleme alanı (yalnızca yönetici modunda aktif).</p>
         <div class="admin-only-box">
-          <input type="file" id="dosyaYukleInput" class="mini-input" onchange="dosyaOnizle()">
+                <input type="file" id="dosyaYukleInput" hidden>
+      <button type="button" id="customFileBtn" class="btn-gold">Dosya Seç</button>
+      <span id="fileStatusText">Dosya seçilmedi</span>
+
           <div id="dosyaOnizlemeAlani" style="margin-top:10px; font-size:0.85rem; color:#d4d7dd;"></div>
         </div>
       </div>
