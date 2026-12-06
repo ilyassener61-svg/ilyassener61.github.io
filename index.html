@@ -2173,6 +2173,46 @@ document.addEventListener("DOMContentLoaded", function () {
     hikayeBaslat();
   }
 })();
+(function () {
+  function modalAyarlariniDuzenle() {
+    var paneller = document.querySelectorAll(".gunluk-panel-alani, .hikaye-panel-alani");
+    for (var i = 0; i < paneller.length; i++) {
+      paneller[i].style.paddingBottom = "28px";
+    }
+
+    var butonlar = document.querySelectorAll(".gunluk-ekle-tusu, .hikaye-ekle-tusu");
+    for (var j = 0; j < butonlar.length; j++) {
+      butonlar[j].style.marginBottom = "12px";
+      butonlar[j].style.display = "inline-block";
+    }
+
+    var kutular = Array.prototype.slice.call(
+      document.querySelectorAll("div, section, dialog, article")
+    );
+    for (var k = 0; k < kutular.length; k++) {
+      var el = kutular[k];
+      if (!el || el.id === "sideMenu" || (el.closest && el.closest("#sideMenu"))) continue;
+      var gorunur = el.offsetParent !== null || window.getComputedStyle(el).display !== "none";
+      if (!gorunur) continue;
+      if (el.querySelector(".gunluk-panel-alani") || el.querySelector(".hikaye-panel-alani")) {
+        el.style.maxHeight = "85vh";
+        el.style.overflowY = "auto";
+        el.style.webkitOverflowScrolling = "touch";
+        el.style.paddingBottom = "24px";
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      modalAyarlariniDuzenle();
+      setInterval(modalAyarlariniDuzenle, 400);
+    });
+  } else {
+    modalAyarlariniDuzenle();
+    setInterval(modalAyarlariniDuzenle, 400);
+  }
+})();
   
 </script>
 </body>
