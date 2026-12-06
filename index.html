@@ -2846,7 +2846,53 @@ document.addEventListener("DOMContentLoaded", function () {
     mesajBaslat();
   }
 })();
-        
+ const fileInput = document.getElementById('dosyaYukleInput');
+const fileBtn = document.getElementById('customFileBtn');
+const fileStatus = document.getElementById('fileStatusText');
+
+const fileLabels = {
+  tr: {
+    choose: 'Dosya Seç',
+    none: 'Dosya seçilmedi',
+    selected: (name) => `Seçilen dosya: ${name}`
+  },
+  sv: {
+    choose: 'Välj fil',
+    none: 'Ingen fil har valts',
+    selected: (name) => `Vald fil: ${name}`
+  },
+  en: {
+    choose: 'Choose File',
+    none: 'No file chosen',
+    selected: (name) => `Selected file: ${name}`
+  }
+};
+
+let currentLang = 'tr';
+
+fileBtn.addEventListener('click', () => {
+  fileInput.click();
+});
+
+fileInput.addEventListener('change', () => {
+  const dict = fileLabels[currentLang] || fileLabels.tr;
+  if (fileInput.files.length > 0) {
+    fileStatus.textContent = dict.selected(fileInput.files[0].name);
+  } else {
+    fileStatus.textContent = dict.none;
+  }
+});
+
+function updateFileUploadLanguage(lang) {
+  currentLang = lang;
+  const dict = fileLabels[lang] || fileLabels.tr;
+  fileBtn.textContent = dict.choose;
+  if (!fileInput.files || fileInput.files.length === 0) {
+    fileStatus.textContent = dict.none;
+  }
+}
+  const fileInput = document.getElementById('dosyaYukleInput');
+  
 </script>
 </body>
 </html>
