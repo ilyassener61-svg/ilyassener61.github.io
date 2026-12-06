@@ -1696,6 +1696,66 @@ document.addEventListener("click", function (e) {
   const backdrop = document.getElementById("menuBackdrop");
   if (backdrop) backdrop.classList.remove("open", "active");
 });
+  const TAKIP_ANAHTARI = "ilyas_takip_durumu_v1";
+
+function takipVerisiniAl() {
+  try {
+    const kayit = JSON.parse(localStorage.getItem(TAKIP_ANAHTARI));
+    if (kayit && typeof kayit.sayi === "number") return kayit;
+  } catch (e) {}
+  return { aktif: false, sayi: 0 };
+}
+
+function takipArayuzunuGuncelle() {
+  const veri = takipVerisiniAl();
+  const btn = document.getElementById("takipEtBtn");
+  const sayac = document.getElementById("takipciSayisiDegeri");
+  const modalBtn = document.getElementById("modalTakipEtBtn");
+  const modalSayac = document.getElementById("modalTakipciSayisi");
+
+  if (btn) btn.textContent = veri.aktif ? "Takip Ediliyor ✓" : "Takip Et";
+  if (sayac) sayac.textContent = veri.sayi;
+  if (modalBtn) modalBtn.textContent = veri.aktif ? "Takibi Bırak (Takip Ediliyor ✓)" : "Takip Et";
+  if (modalSayac) modalSayac.textContent = veri.sayi;
+}
+
+function takipDurumuDegistir(e) {
+  if (e) e.stopPropagation();
+  const mevcut = takipVerisiniAl();
+  const yeniAktif = !mevcut.aktif;
+  const yeniSayi = yeniAktif ? mevcut.sayi + 1 : Math.max(0, mevcut.sayi - 1);
+  localStorage.setItem(TAKIP_ANAHTARI, JSON.stringify({ aktif: yeniAktif, sayi: yeniSayi }));
+  takipArayuzunuGuncelle();
+}
+
+function takipModalKontrol() {
+  const veri = takipVerisiniAl();
+  const tumKutular = document.querySelectorAll("div, section, dialog, article");
+  tumKutular.forEach(function (kutu) {
+    if (kutu.id === "kart-takip-et") return;
+    const metin = (kutu.textContent || "").trim();
+    const gorunur = kutu.offsetParent !== null || window.getComputedStyle(kutu).display !== "none";
+    if (gorunur && metin.includes("Takip et") && metin.includes("Mesaj / Talep Gönder") && !kutu.querySelector("#modalTakipEtBtn")) {
+      const alan = document.createElement("div");
+      alan.style.margin = "12px 0";
+      alan.innerHTML = `<p style="margin:0 0 8px 0;">Takipçi Sayısı: <strong id="modalTakipciSayisi">${veri.sayi}</strong> kişi</p><button type="button" id="modalTakipEtBtn" onclick="takipDurumuDegistir(event)">${veri.aktif ? "Takibi Bırak (Takip Ediliyor ✓)" : "Takip Et"}</button>`;
+      const mesajBtn = Array.from(kutu.querySelectorAll("button")).find(function (b) {
+        return (b.textContent || "").includes("Mesaj / Talep Gönder");
+      });
+      if (mesajBtn && mesajBtn.parentNode) {
+        mesajBtn.parentNode.insertBefore(alan, mesajBtn);
+      } else {
+        kutu.appendChild(alan);
+      }
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  takipArayuzunuGuncelle();
+  setInterval(takipModalKontrol, 400);
+});
+
 </script>
 </body>
 </html>
