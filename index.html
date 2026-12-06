@@ -2403,7 +2403,205 @@ document.addEventListener("DOMContentLoaded", function () {
     gonderiBaslat();
   }
 })();
-  
+ (function () {
+  var YORUM_ANAHTARI = "ilyas_yorumlar_v1";
+
+  function yorumlariAl() {
+    try {
+      var veri = JSON.parse(localStorage.getItem(YORUM_ANAHTARI));
+      return Array.isArray(veri) ? veri : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function yorumlariYaz(liste) {
+    try {
+      localStorage.setItem(YORUM_ANAHTARI, JSON.stringify(liste));
+    } catch (e) {}
+  }
+
+  function yorumMetinTemizle(metin) {
+    return String(metin || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function yorumListeHtml(liste) {
+    if (!liste || liste.length === 0) {
+      return '<p style="opacity:0.75;font-size:0.9rem;margin:10px 0 0 0;">Henüz yorum eklenmemiş.</p>';
+    }
+    var satirlar = [];
+    for (var i = 0; i < liste.length; i++) {
+      var y = liste[i];
+      satirlar.push(
+        '<div style="padding:10px;margin-top:8px;border-radius:8px;border:1px solid rgba(255,215,0,0.25);background:rgba(255,255,255,0.03);">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px;">' +
+            "<strong>" + yorumMetinTemizle(y.yazan || "Okuyucu") + "</strong>" +
+            '<span style="font-size:0.78rem;opacity:0.75;">' + yorumMetinTemizle(y.tarih) + "</span>" +
+          "</div>" +
+          (y.eser
+            ? '<div style="font-size:0.78rem;opacity:0.8;margin-bottom:6px;">Konu / Eser: ' + yorumMetinTemizle(y.eser) + "</div>"
+            : "") +
+          '<p style="margin:0 0 8px 0;white-space:pre-line;">' + yorumMetinTemizle(y.icerik) + "</p>" +
+          '<button type="button" class="btn yorum-sil" data-id="' + yorumMetinTemizle(y.id) + '" style="padding:4px 10px;font-size:0.8rem;">Sil</button>' +
+        "</div>"
+      );
+    }
+    return satirlar.join("");
+  }
+
+  function yorumEkranlariniGuncelle() {
+    var liste = yorumlariAl();
+    var html = yorumListeHtml(liste);
+
+    var sayaclar = document.querySelectorAll(".yorum-adet");
+    for (var i = 0; i < sayaclar.length; i++) {
+      sayaclar[i].textContent = String(liste.length);
+    }
+
+    var listeler = document.querySelectorAll(".yorum-kayit-listesi");
+    for (var j = 0; j < listeler.length; j++) {
+      listeler[j].innerHTML = html;
+    }
+  }
+
+  function yorumKutusuOlustur(liste) {
+    var alan = document.createElement("div");
+    alan.className = "yorum-panel-alani";
+    alan.style.marginTop = "12px";
+    alan.style.paddingBottom = "28px";
+    alan.addEventListener("click", function (e) {
+      e.stopPropagation();
+    });
+
+    alan.innerHTML =
+      '<p style="margin:0 0 8px 0;">Toplam Yorum: <strong class="yorum-adet">' + liste.length + "</strong></p>" +
+      '<input type="text" class="yorum-yazan-giris" placeholder="Adınız veya rumuzunuz (isteğe bağlı)" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:inherit;" />' +
+      '<input type="text" class="yorum-eser-giris" placeholder="Eser veya bölüm adı (isteğe bağlı)" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:inherit;" />' +
+      '<textarea class="yorum-metin-giris" rows="3" placeholder="Yorumunuzu buraya yazın..." style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:inherit;"></textarea>' +
+      '<button type="button" class="btn yorum-ekle-tusu" style="margin-bottom:12px;display:inline-block;">Yorum Ekle</button>' +
+      '<div class="yorum-kayit-listesi">' + yorumListeHtml(liste) + "</div>";
+
+    var ekleTusu = alan.querySelector(".yorum-ekle-tusu");
+    if (ekleTusu) {
+      ekleTusu.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var yazanEl = alan.querySelector(".yorum-yazan-giris");
+        var eserEl = alan.querySelector(".yorum-eser-giris");
+        var metinEl = alan.querySelector(".yorum-metin-giris");
+        if (!metinEl) return;
+        var icerik = metinEl.value.trim();
+        if (!icerik) return;
+        var yazan = yazanEl ? yazanEl.value.trim() : "";
+        var eser = eserEl ? eserEl.value.trim() : "";
+
+        var yeni = {
+          id: "y_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          yazan: yazan,
+          eser: eser,
+          icerik: icerik,
+          tarih: new Date().toLocaleString("tr-TR", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          })
+        };
+
+        var mevcut = yorumlariAl();
+        mevcut.unshift(yeni);
+        yorumlariYaz(mevcut);
+
+        if (yazanEl) yazanEl.value = "";
+        if (eserEl) eserEl.value = "";
+        metinEl.value = "";
+        yorumEkranlariniGuncelle();
+      });
+    }
+
+    alan.addEventListener("click", function (e) {
+      var silTusu = e.target.closest(".yorum-sil");
+      if (!silTusu) return;
+      e.stopPropagation();
+      var silinecekId = silTusu.getAttribute("data-id");
+      var kalan = yorumlariAl().filter(function (item) {
+        return item.id !== silinecekId;
+      });
+      yorumlariYaz(kalan);
+      yorumEkranlariniGuncelle();
+    });
+
+    return alan;
+  }
+
+  function yorumPencereKontrol() {
+    var liste = yorumlariAl();
+    var tumKutular = Array.prototype.slice.call(
+      document.querySelectorAll("div, section, dialog, article")
+    );
+    var acikPencere = null;
+
+    for (var i = 0; i < tumKutular.length; i++) {
+      var el = tumKutular[i];
+      if (!el || el.id === "sideMenu" || (el.closest && el.closest("#sideMenu"))) continue;
+      var gorunur = el.offsetParent !== null || window.getComputedStyle(el).display !== "none";
+      if (!gorunur) continue;
+      var yazi = (el.textContent || "").trim();
+      var yorumEslesme = yazi.indexOf("Yorumlar") !== -1 || yazi.indexOf("Eser yorumlarını") !== -1;
+      if (yorumEslesme && yazi.indexOf("Mesaj / Talep Gönder") !== -1 && yazi.length < 700) {
+        if (!acikPencere || yazi.length < (acikPencere.textContent || "").trim().length) {
+          acikPencere = el;
+        }
+      }
+    }
+
+    var eskiPaneller = document.querySelectorAll(".yorum-panel-alani");
+    for (var j = 0; j < eskiPaneller.length; j++) {
+      if (!acikPencere || !acikPencere.contains(eskiPaneller[j])) {
+        eskiPaneller[j].parentNode.removeChild(eskiPaneller[j]);
+      }
+    }
+
+    if (acikPencere && !acikPencere.querySelector(".yorum-panel-alani")) {
+      acikPencere.style.maxHeight = "85vh";
+      acikPencere.style.overflowY = "auto";
+      acikPencere.style.webkitOverflowScrolling = "touch";
+      acikPencere.style.paddingBottom = "24px";
+
+      var hedefTus = null;
+      var tuslar = acikPencere.querySelectorAll("button");
+      for (var k = 0; k < tuslar.length; k++) {
+        if ((tuslar[k].textContent || "").indexOf("Mesaj / Talep Gönder") !== -1) {
+          hedefTus = tuslar[k];
+          break;
+        }
+      }
+      var panel = yorumKutusuOlustur(liste);
+      if (hedefTus && hedefTus.parentNode) {
+        hedefTus.parentNode.insertBefore(panel, hedefTus);
+      } else {
+        acikPencere.appendChild(panel);
+      }
+    }
+  }
+
+  function yorumBaslat() {
+    yorumPencereKontrol();
+    yorumEkranlariniGuncelle();
+    setInterval(yorumPencereKontrol, 350);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", yorumBaslat);
+  } else {
+    yorumBaslat();
+  }
+})();
+                                      
 </script>
 </body>
 </html>
