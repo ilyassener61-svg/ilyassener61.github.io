@@ -1792,6 +1792,189 @@ document.addEventListener("DOMContentLoaded", function () {
   takipArayuzunuGuncelle();
   setInterval(takipModalKontrol, 300);
 });
+(function () {
+  var ANAHTAR = "ilyas_gunluk_akis_v1";
+
+  function kayitlariAl() {
+    try {
+      var veri = JSON.parse(localStorage.getItem(ANAHTAR));
+      return Array.isArray(veri) ? veri : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function kayitlariYaz(liste) {
+    try {
+      localStorage.setItem(ANAHTAR, JSON.stringify(liste));
+    } catch (e) {}
+  }
+
+  function metinTemizle(metin) {
+    return String(metin || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function listeHtml(liste) {
+    if (!liste || liste.length === 0) {
+      return '<p style="opacity:0.75;font-size:0.9rem;margin:10px 0 0 0;">Henüz günlük yazısı eklenmemiş.</p>';
+    }
+    var satirlar = [];
+    for (var i = 0; i < liste.length; i++) {
+      var k = liste[i];
+      satirlar.push(
+        '<div style="padding:10px;margin-top:8px;border-radius:8px;border:1px solid rgba(255,215,0,0.25);background:rgba(255,255,255,0.03);">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px;">' +
+            "<strong>" + metinTemizle(k.baslik || "Günlük Notu") + "</strong>" +
+            '<span style="font-size:0.78rem;opacity:0.75;">' + metinTemizle(k.tarih) + "</span>" +
+          "</div>" +
+          '<p style="margin:0 0 8px 0;white-space:pre-line;">' + metinTemizle(k.icerik) + "</p>" +
+          '<button type="button" class="btn gunluk-sil" data-id="' + metinTemizle(k.id) + '" style="padding:4px 10px;font-size:0.8rem;">Sil</button>' +
+        "</div>"
+      );
+    }
+    return satirlar.join("");
+  }
+
+  function ekranlariGuncelle() {
+    var liste = kayitlariAl();
+    var html = listeHtml(liste);
+
+    var sayaclar = document.querySelectorAll(".gunluk-adet");
+    for (var i = 0; i < sayaclar.length; i++) {
+      sayaclar[i].textContent = String(liste.length);
+    }
+
+    var listeler = document.querySelectorAll(".gunluk-kayit-listesi");
+    for (var j = 0; j < listeler.length; j++) {
+      listeler[j].innerHTML = html;
+    }
+  }
+
+  function kutuOlustur(liste) {
+    var alan = document.createElement("div");
+    alan.className = "gunluk-panel-alani";
+    alan.style.marginTop = "12px";
+    alan.addEventListener("click", function (e) {
+      e.stopPropagation();
+    });
+
+    alan.innerHTML =
+      '<p style="margin:0 0 8px 0;">Toplam Kayıt: <strong class="gunluk-adet">' + liste.length + "</strong></p>" +
+      '<input type="text" class="gunluk-baslik-giris" placeholder="Başlık (isteğe bağlı)" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:inherit;" />' +
+      '<textarea class="gunluk-metin-giris" rows="2" placeholder="Bugünün yazısını buraya yazın..." style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:inherit;"></textarea>' +
+      '<button type="button" class="btn gunluk-ekle-tusu">Günlük Ekle</button>' +
+      '<div class="gunluk-kayit-listesi">' + listeHtml(liste) + "</div>";
+
+    var ekleTusu = alan.querySelector(".gunluk-ekle-tusu");
+    if (ekleTusu) {
+      ekleTusu.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var baslikEl = alan.querySelector(".gunluk-baslik-giris");
+        var metinEl = alan.querySelector(".gunluk-metin-giris");
+        if (!metinEl) return;
+        var icerik = metinEl.value.trim();
+        if (!icerik) return;
+        var baslik = baslikEl ? baslikEl.value.trim() : "";
+
+        var yeni = {
+          id: "g_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          baslik: baslik,
+          icerik: icerik,
+          tarih: new Date().toLocaleString("tr-TR", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          })
+        };
+
+        var mevcut = kayitlariAl();
+        mevcut.unshift(yeni);
+        kayitlariYaz(mevcut);
+
+        if (baslikEl) baslikEl.value = "";
+        metinEl.value = "";
+        ekranlariGuncelle();
+      });
+    }
+
+    alan.addEventListener("click", function (e) {
+      var silTusu = e.target.closest(".gunluk-sil");
+      if (!silTusu) return;
+      e.stopPropagation();
+      var silinecekId = silTusu.getAttribute("data-id");
+      var kalan = kayitlariAl().filter(function (item) {
+        return item.id !== silinecekId;
+      });
+      kayitlariYaz(kalan);
+      ekranlariGuncelle();
+    });
+
+    return alan;
+  }
+
+  function pencereKontrol() {
+    var liste = kayitlariAl();
+    var tumKutular = Array.prototype.slice.call(
+      document.querySelectorAll("div, section, dialog, article")
+    );
+    var acikPencere = null;
+
+    for (var i = 0; i < tumKutular.length; i++) {
+      var el = tumKutular[i];
+      if (!el || el.id === "sideMenu" || (el.closest && el.closest("#sideMenu"))) continue;
+      var gorunur = el.offsetParent !== null || window.getComputedStyle(el).display !== "none";
+      if (!gorunur) continue;
+      var yazi = (el.textContent || "").trim();
+      if (yazi.indexOf("Günlük akış") !== -1 && yazi.indexOf("Mesaj / Talep Gönder") !== -1 && yazi.length < 700) {
+        if (!acikPencere || yazi.length < (acikPencere.textContent || "").trim().length) {
+          acikPencere = el;
+        }
+      }
+    }
+
+    var eskiPaneller = document.querySelectorAll(".gunluk-panel-alani");
+    for (var j = 0; j < eskiPaneller.length; j++) {
+      if (!acikPencere || !acikPencere.contains(eskiPaneller[j])) {
+        eskiPaneller[j].parentNode.removeChild(eskiPaneller[j]);
+      }
+    }
+
+    if (acikPencere && !acikPencere.querySelector(".gunluk-panel-alani")) {
+      var hedefTus = null;
+      var tuslar = acikPencere.querySelectorAll("button");
+      for (var k = 0; k < tuslar.length; k++) {
+        if ((tuslar[k].textContent || "").indexOf("Mesaj / Talep Gönder") !== -1) {
+          hedefTus = tuslar[k];
+          break;
+        }
+      }
+      var panel = kutuOlustur(liste);
+      if (hedefTus && hedefTus.parentNode) {
+        hedefTus.parentNode.insertBefore(panel, hedefTus);
+      } else {
+        acikPencere.appendChild(panel);
+      }
+    }
+  }
+
+  function baslat() {
+    pencereKontrol();
+    ekranlariGuncelle();
+    setInterval(pencereKontrol, 350);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", baslat);
+  } else {
+    baslat();
+  }
+})();
 
 </script>
 </body>
