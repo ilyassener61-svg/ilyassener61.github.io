@@ -498,6 +498,14 @@
     <div class="grid">
       <div class="card"><h3>Sizden gelenler</h3><p>Okuyucu mesajları ve öneriler.</p><button type="button" class="btn ghost">Gelen Kutusu</button></div>
       <div class="card"><h3>Günlük akış</h3><p>Günlük yazılar ve paylaşımlar.</p><button type="button" class="btn ghost">Akışı Aç</button></div>
+      <div id="gunlukAkisAlani" style="margin-top:10px;">
+  <p style="margin:0 0 8px 0;">Toplam Kayıt: <strong id="gunlukKayitSayisi">0</strong></p>
+  <input type="text" id="gunlukBaslikInput" placeholder="Başlık (isteğe bağlı)" style="width:100%;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:inherit;" />
+  <textarea id="gunlukMetinInput" rows="2" placeholder="Bugünün yazısını buraya yazın..." style="width:100%;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:inherit;"></textarea>
+  <button type="button" class="btn" id="gunlukEkleBtn" onclick="gunlukYazisiEkle(event)">Günlük Ekle</button>
+  <div id="gunlukListeAlani" style="margin-top:12px;"></div>
+</div>
+
       <div class="card"><h3>Gönderi</h3><p>Yeni bir gönderi oluşturun ve paylaşın.</p><button type="button" class="btn ghost">Gönderi Oluştur</button></div>
       <div class="card"><h3>Hikaye ekle</h3><p>Kısa hikâye veya güncelleme paylaşın.</p><button type="button" class="btn ghost">Hikaye Ekle</button></div>
       <div class="card"><h3>Yorumlar</h3><p>Eser yorumlarını onaylayın veya yanıtlayın.</p><button type="button" class="btn ghost">Yorumları Yönet</button></div>
@@ -1792,6 +1800,110 @@ function takipModalKontrol() {
 document.addEventListener("DOMContentLoaded", function () {
   takipArayuzunuGuncelle();
   setInterval(takipModalKontrol, 300);
+});
+const GUNLUK_ANAHTARI = "ilyas_gunluk_akis_v1";
+
+function gunlukVerileriniAl() {
+  try {
+    const kayitlar = JSON.parse(localStorage.getItem(GUNLUK_ANAHTARI));
+    return Array.isArray(kayitlar) ? kayitlar : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function gunlukVerileriniKaydet(liste) {
+  localStorage.setItem(GUNLUK_ANAHTARI, JSON.stringify(liste));
+}
+
+function gunlukMetinTemizle(metin) {
+  return String(metin || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function gunlukAkisiniGuncelle() {
+  const liste = gunlukVerileriniAl();
+  const sayacEl = document.getElementById("gunlukKayitSayisi");
+  const listeEl = document.getElementById("gunlukListeAlani");
+
+  if (sayacEl) sayacEl.textContent = liste.length;
+  if (!listeEl) return;
+
+  if (liste.length === 0) {
+    listeEl.innerHTML = '<p style="opacity:0.75;font-size:0.9rem;margin:0;">Henüz günlük yazısı eklenmemiş.</p>';
+    return;
+  }
+
+  listeEl.innerHTML = liste
+    .map(function (item) {
+      return (
+        '<div style="padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid rgba(255,215,0,0.25);background:rgba(255,255,255,0.03);">' +
+        '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px;">' +
+        '<strong>' +
+        gunlukMetinTemizle(item.baslik || "Günlük Notu") +
+        "</strong>" +
+        '<span style="font-size:0.78rem;opacity:0.75;">' +
+        gunlukMetinTemizle(item.tarih) +
+        "</span>" +
+        "</div>" +
+        '<p style="margin:0 0 8px 0;white-space:pre-line;">' +
+        gunlukMetinTemizle(item.icerik) +
+        "</p>" +
+        '<button type="button" class="btn" style="padding:4px 10px;font-size:0.8rem;" onclick="gunlukYazisiSil(event, \'' +
+        item.id +
+        "')\">Sil</button>" +
+        "</div>"
+      );
+    })
+    .join("");
+}
+
+function gunlukYazisiEkle(e) {
+  if (e) e.stopPropagation();
+  const baslikInput = document.getElementById("gunlukBaslikInput");
+  const metinInput = document.getElementById("gunlukMetinInput");
+  if (!metinInput) return;
+
+  const baslik = baslikInput ? baslikInput.value.trim() : "";
+  const icerik = metinInput.value.trim();
+  if (!icerik) return;
+
+  const yeniKayit = {
+    id: "g_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    baslik: baslik,
+    icerik: icerik,
+    tarih: new Date().toLocaleString("tr-TR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    })
+  };
+
+  const mevcut = gunlukVerileriniAl();
+  mevcut.unshift(yeniKayit);
+  gunlukVerileriniKaydet(mevcut);
+
+  if (baslikInput) baslikInput.value = "";
+  metinInput.value = "";
+  gunlukAkisiniGuncelle();
+}
+
+function gunlukYazisiSil(e, id) {
+  if (e) e.stopPropagation();
+  const kalanlar = gunlukVerileriniAl().filter(function (item) {
+    return item.id !== id;
+  });
+  gunlukVerileriniKaydet(kalanlar);
+  gunlukAkisiniGuncelle();
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  gunlukAkisiniGuncelle();
 });
 
 </script>
