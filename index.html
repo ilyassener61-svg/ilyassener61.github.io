@@ -3085,9 +3085,39 @@ function updateFileUploadLanguage(lang) {
     });
   }
 
+  function hikayeGorunurlukKontrol() {
+    const tumAlanlar = Array.from(document.querySelectorAll('section, article, div, main'));
+    let profilGorunur = false;
+
+    for (const el of tumAlanlar) {
+      if (el.contains(kapsayici) || kapsayici.contains(el)) continue;
+
+      const metin = (el.innerText || '').trim();
+      const iceriyorProfil =
+        metin.includes('Profil & Hesap') ||
+        metin.includes('Profil ve Hesap') ||
+        (el.id && el.id.toLowerCase().includes('profil')) ||
+        (el.dataset && el.dataset.page && el.dataset.page.toLowerCase().includes('profil'));
+
+      if (iceriyorProfil) {
+        const stil = window.getComputedStyle(el);
+        const gorunur = stil.display !== 'none' && stil.visibility !== 'hidden' && el.offsetParent !== null;
+        if (gorunur) {
+          profilGorunur = true;
+          break;
+        }
+      }
+    }
+
+    kapsayici.style.display = profilGorunur ? 'block' : 'none';
+  }
+
   guncelleParca(0, false);
+  hikayeGorunurlukKontrol();
+  setInterval(hikayeGorunurlukKontrol, 400);
+  document.addEventListener('click', () => setTimeout(hikayeGorunurlukKontrol, 50));
 })();
 </script>
-  
+
 </body>
 </html>
