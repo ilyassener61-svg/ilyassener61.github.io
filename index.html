@@ -1317,36 +1317,34 @@
     document.getElementById('sidebarLogoTitle').textContent = veri.adsoyad || 'İlyas Şener';
     document.getElementById('profilKayitDurumu').textContent = '✓ Bilgiler kaydedildi ve gönderiliyor.';
   });
+async function guncellemeCiz() {
+  const liste = await window.kayitlariAl();
+  const ul = document.getElementById('guncellemeListesi');
+  ul.innerHTML = liste.map((item) => {
+    const metin = typeof item === 'string' ? item : (item.metin || '');
+    const docId = typeof item === 'object' && item.id ? item.id : '';
+    const silBtn = yoneticiAktif && docId
+      ? `<button type="button" class="btn ghost" style="margin-left:8px" onclick="guncellemeSil('${docId}')">Sil</button>`
+      : '';
+    return `<li><span>${metin}</span>${silBtn}</li>`;
+  }).join('');
+}
 
-  function guncellemeCiz() {
-    const liste = JSON.parse(localStorage.getItem('ilyas_guncellemeler') || '["Kalemin Dilinden yayında."]');
-    const ul = document.getElementById('guncellemeListesi');
-    ul.innerHTML = liste.map((item, idx) => {
-      const silBtn = yoneticiAktif
-        ? `<button type="button" class="btn ghost" style="margin-top:0;padding:4px 9px;font-size:0.75rem;" onclick="guncellemeSil(${idx})">Sil</button>`
-        : '';
-      return `<li><span>${item}</span>${silBtn}</li>`;
-    }).join('');
-  }
-  function guncellemeEkle() {
-    if (!yoneticiAktif) return;
-    const inp = document.getElementById('guncellemeNotInput');
-    const val = inp.value.trim();
-    if (!val) return;
-    const liste = JSON.parse(localStorage.getItem('ilyas_guncellemeler') || '[]');
-    liste.unshift(val);
-    localStorage.setItem('ilyas_guncellemeler', JSON.stringify(liste));
-    inp.value = '';
-    guncellemeCiz();
-  }
-  function guncellemeSil(idx) {
-    if (!yoneticiAktif) return;
-    const liste = JSON.parse(localStorage.getItem('ilyas_guncellemeler') || '[]');
-    liste.splice(idx, 1);
-    localStorage.setItem('ilyas_guncellemeler', JSON.stringify(liste));
-    guncellemeCiz();
-  }
+async function guncellemeEkle() {
+  if (!yoneticiAktif) return;
+  const inp = document.getElementById('guncellemeNotInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  await window.kayitlariYaz({ metin: val });
+  inp.value = '';
+  await guncellemeCiz();
+}
 
+async function guncellemeSil(docId) {
+  if (!yoneticiAktif || !docId) return;
+  await window.kayitSil(docId);
+  await guncellemeCiz();
+  }
   function dosyaOnizle() {
     if (!yoneticiAktif) return;
     const input = document.getElementById('dosyaYukleInput');
@@ -3131,11 +3129,16 @@ function updateFileUploadLanguage(lang) {
     orderBy
   } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-  const firebaseConfig = {
-    // Buraya kendi firebaseConfig bilgilerini yaz
+    const firebaseConfig = {
+      const firebaseConfig = {
+    apiKey: "GERCEK_API_KEY",
+    authDomain: "GERCEK_AUTH_DOMAIN",
+    projectId: "GERCEK_PROJECT_ID",
+    storageBucket: "GERCEK_STORAGE_BUCKET",
+    messagingSenderId: "GERCEK_MESSAGING_SENDER_ID",
+    appId: "GERCEK_APP_ID"
   };
-
-  const app = initializeApp(firebaseConfig);
+  };
   const db = getFirestore(app);
   const koleksiyonAdi = "gunluk_akis";
 
