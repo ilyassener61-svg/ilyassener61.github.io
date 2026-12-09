@@ -3161,10 +3161,9 @@ const koleksiyonAdi = "gunluk_akis";
   window.kayitSil = async function (id) {
     await deleteDoc(doc(db, koleksiyonAdi, id));
   };
-  if (typeof window.kayitlariAl === "function") {
+  if (typeof guncellemeCiz === "function") {
   guncellemeCiz();
 }
-
 </script>  
 </body>
 </html>
