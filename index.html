@@ -1476,6 +1476,8 @@ async function guncellemeSil(docId) {
   okumaAyarlariniYukle();
   profilBilgileriniYukle();
   if (typeof window.kayitlariAl === "function") {
+      guncellemeCiz();
+  }
   tercihYukle();
   engelCiz();
   paylasimOnayYukle();
