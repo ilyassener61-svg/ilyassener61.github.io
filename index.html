@@ -1475,7 +1475,7 @@ async function guncellemeSil(docId) {
 
   okumaAyarlariniYukle();
   profilBilgileriniYukle();
-  guncellemeCiz();
+  if (typeof window.kayitlariAl === "function") {
   tercihYukle();
   engelCiz();
   paylasimOnayYukle();
@@ -3161,6 +3161,10 @@ const koleksiyonAdi = "gunluk_akis";
   window.kayitSil = async function (id) {
     await deleteDoc(doc(db, koleksiyonAdi, id));
   };
+  if (typeof window.kayitlariAl === "function") {
+  guncellemeCiz();
+}
+
 </script>  
 </body>
 </html>
