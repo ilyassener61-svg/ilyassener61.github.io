@@ -3139,8 +3139,12 @@ const firebaseConfig = {
   appId: "1:68769914808:web:6a9e48d54564599920394d",
   measurementId: "G-LWT9TQHB20"
 };
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const koleksiyonAdi = "gunluk_akis";
+  
   const db = getFirestore(app);
-  const koleksiyonAdi = "gunluk_akis";
+  
 
   window.kayitlariAl = async function () {
     const q = query(collection(db, koleksiyonAdi), orderBy("olusturulmaTarihi", "desc"));
