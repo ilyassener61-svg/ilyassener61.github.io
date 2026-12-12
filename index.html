@@ -1686,7 +1686,14 @@ document.addEventListener("click", function (e) {
   };
 
   if (konuHaritasi[konu] && typeof kategoriGoster === "function") {
-    kategoriGoster(konuHaritasi[konu]);
+  kategoriGoster(konuHaritasi[konu]);
+  const bolum = document.getElementById(konuHaritasi[konu]);
+  if (bolum) {
+    setTimeout(function () {
+      bolum.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  }
+
   } else if (hedefElId) {
     const hedef = document.getElementById(hedefElId);
     if (hedef) {
@@ -1696,8 +1703,6 @@ document.addEventListener("click", function (e) {
       }, 80);
     }
     if (typeof menuyuKapat === "function") menuyuKapat();
-  } else if (typeof menuyuKapat === "function") {
-    menuyuKapat();
   }
 
   const sideMenu = document.getElementById("sideMenu");
