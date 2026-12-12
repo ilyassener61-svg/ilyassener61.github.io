@@ -1903,8 +1903,17 @@ document.addEventListener("DOMContentLoaded", function () {
         if (baslikEl) baslikEl.value = "";
         metinEl.value = "";
         ekranlariGuncelle();
-      });
-    }
+        if (typeof window.kayitlariYaz === "function") {
+  window.kayitlariYaz({
+    id: yeni.id,
+    baslik: yeni.baslik,
+    icerik: yeni.icerik,
+    tarih: yeni.tarih,
+    olusturulmaTarihi: Date.now()
+  }).catch(function (err) {
+    console.error("Firestore yazma hatası:", err);
+  });
+}
 
     alan.addEventListener("click", function (e) {
       var silTusu = e.target.closest(".gunluk-sil");
@@ -1914,15 +1923,26 @@ document.addEventListener("DOMContentLoaded", function () {
       var kalan = kayitlariAl().filter(function (item) {
         return item.id !== silinecekId;
       });
+      
       kayitlariYaz(kalan);
       ekranlariGuncelle();
-    });
 
     return alan;
   }
 
   function pencereKontrol() {
     var liste = kayitlariAl();
+      if (typeof window.kayitlariAl === "function") {
+  window.kayitlariAl().then(function (bulutListe) {
+    if (Array.isArray(bulutListe) && bulutListe.length > 0) {
+      kayitlariYaz(bulutListe);
+      ekranlariGuncelle();
+    }
+  }).catch(function (err) {
+    console.error("Firestore okuma hatası:", err);
+  });
+}
+
     var tumKutular = Array.prototype.slice.call(
       document.querySelectorAll("div, section, dialog, article")
     );
