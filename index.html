@@ -3208,5 +3208,52 @@ const koleksiyonAdi = "gunluk_akis";
   guncellemeCiz();
 }
 </script>  
+  <script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Sol menüdeki tüm tıklanabilir linkleri bul
+    const menuLinks = document.querySelectorAll('a[data-topic]');
+    
+    menuLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault(); // Sayfanın yukarı atmasını engelle
+            
+            const topic = this.getAttribute('data-topic');
+            let targetId = "";
+            
+            // Menüdeki isimleri sitendeki sayfa ID'lerine veya modal isimlerine eşleştiriyoruz
+            if (topic === "Çocuk şarkıları") targetId = "cocuk-sarkilari";
+            else if (topic === "Çocuk filmleri") targetId = "cocuk-filmleri";
+            else if (topic === "Klipler") targetId = "klipler";
+            else if (topic === "Bestelerim") targetId = "bestelerim";
+            else if (topic === "Müzik") targetId = "muzik";
+            else if (topic === "Günlük akış") targetId = "gunluk-akis";
+            else if (topic === "Romanlar") targetId = "romanlar";
+            else if (topic === "Şiirler") targetId = "siirler";
+            else if (topic === "Çocuk kitapları") targetId = "cocuk-kitaplari";
+            else targetId = topic.toLowerCase().replace(/ /g, '-'); // Diğerleri için otomatik çevir
+
+            // Eğer kartlara tıklandığında açılan modal fonksiyonu varsa ve bu bir eserse:
+            if (typeof eserDetayAc === 'function' && document.getElementById(targetId + "-modal") || ["cocuk-sarkilari", "cocuk-filmleri", "klipler", "bestelerim", "muzik"].includes(targetId)) {
+                eserDetayAc(targetId);
+            } 
+            // Eğer sayfa içi yönlendirme ise (Romanlar, Günlük Akış vb.)
+            else {
+                if (typeof openPage === 'function') {
+                    openPage(targetId, this);
+                } else {
+                    // Eğer openPage yoksa, doğrudan hedefe kaydır
+                    const targetElement = document.getElementById(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            }
+            
+            // Mobilde menüyü kapat
+            if (typeof toggleMenu === 'function') toggleMenu(false);
+        });
+    });
+});
+</script>
 </body>
 </html>
