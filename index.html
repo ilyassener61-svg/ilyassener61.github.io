@@ -1814,31 +1814,42 @@ import { setDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-fires
   };
 
   window.gunlukAkisKaydet = async function () {
-    const baslikEl = document.getElementById("gunlukAkisBaslik");
-    const icerikEl = document.getElementById("gunlukAkisIcerik");
-    const durumEl = document.getElementById("gunlukAkisDurum");
-    if (!baslikEl || !icerikEl || !durumEl) return;
-    const baslik = baslikEl.value.trim();
-    const icerik = icerikEl.value.trim();
-    if (!icerik) {
-      durumEl.style.color = "#f28b82";
-      durumEl.textContent = "İçerik boş olamaz.";
-      return;
-    }
-    durumEl.style.color = "#7cd992";
-    durumEl.textContent = "Paylaşılıyor...";
-    try {
-      await window.kayitlariYaz({ baslik, icerik });
-      baslikEl.value = "";
-      icerikEl.value = "";
-      durumEl.textContent = "✓ Paylaşıldı.";
-      await window.gunlukAkisCiz();
-    } catch (e) {
-      console.error(e);
-      durumEl.style.color = "#f28b82";
-      durumEl.textContent = "Hata: " + (e.message || "Bilinmeyen hata");
-    }
-  };
+  const baslikEl = document.getElementById("gunlukAkisBaslik");
+  const icerikEl = document.getElementById("gunlukAkisIcerik");
+  const durumEl = document.getElementById("gunlukAkisDurum");
+  if (!baslikEl || !icerikEl || !durumEl) return;
+  if (!mevcutKullanici) {
+    durumEl.style.color = "#f28b82";
+    durumEl.textContent = "Paylaşım yapmak için önce sol menüden Giriş Yapın.";
+    return;
+  }
+  const baslik = baslikEl.value.trim();
+  const icerik = icerikEl.value.trim();
+  if (!icerik) {
+    durumEl.style.color = "#f28b82";
+    durumEl.textContent = "İçerik boş olamaz.";
+    return;
+  }
+  durumEl.style.color = "#7cd992";
+  durumEl.textContent = "Paylaşılıyor...";
+  try {
+    await window.kayitlariYaz({
+      baslik,
+      icerik,
+      yazarUid: mevcutKullanici.uid,
+      yazarAd: mevcutKullaniciAdi || mevcutKullanici.email,
+      begeni: 0
+    });
+    baslikEl.value = "";
+    icerikEl.value = "";
+    durumEl.textContent = "✓ Paylaşıldı.";
+    await window.gunlukAkisCiz();
+  } catch (e) {
+    console.error(e);
+    durumEl.style.color = "#f28b82";
+    durumEl.textContent = "Hata: " + (e.message || "Bilinmeyen hata");
+  }
+};
 
   window.gunlukAkisSil = async function (id) {
     if (!document.body.classList.contains('admin-active')) {
