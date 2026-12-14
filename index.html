@@ -1850,5 +1850,33 @@ document.addEventListener("click", function (e) {
   };
     
 </script>
+  <!-- Üyelik Modalı -->
+<div class="modal-backdrop" id="authModal" onclick="closeAuthModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3 id="authModalBaslik">Giriş Yap</h3>
+    <p id="authModalAciklama">Topluluğa katılmak için giriş yapın veya kayıt olun.</p>
+
+    <div id="girisFormu">
+      <input type="email" id="girisEmail" class="mini-input" placeholder="E-posta adresiniz">
+      <input type="password" id="girisSifre" class="mini-input" placeholder="Şifreniz">
+      <button type="button" class="btn" onclick="girisYap()">Giriş Yap</button>
+      <button type="button" class="btn ghost" onclick="kayitFormunuGoster()">Hesabınız yok mu? Kayıt Olun</button>
+      <div id="girisDurum" class="durum-notu"></div>
+    </div>
+
+    <div id="kayitFormu" style="display:none;">
+      <input type="text" id="kayitAdSoyad" class="mini-input" placeholder="Ad Soyad">
+      <input type="email" id="kayitEmail" class="mini-input" placeholder="E-posta adresiniz">
+      <input type="password" id="kayitSifre" class="mini-input" placeholder="Şifre (en az 6 karakter)">
+      <button type="button" class="btn" onclick="kayitOl()">Kayıt Ol</button>
+      <button type="button" class="btn ghost" onclick="girisFormunuGoster()">Zaten hesabınız var mı? Giriş Yapın</button>
+      <div id="kayitDurum" class="durum-notu"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" onclick="closeAuthModal()">Kapat</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
