@@ -1702,5 +1702,144 @@ document.addEventListener("click", function (e) {
   if (backdrop) backdrop.classList.remove("open", "active");
 });
 </script>
+  <script type="module">
+  import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import {
+    getFirestore, collection, getDocs, addDoc, deleteDoc, doc, query, orderBy
+  } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDz4q1rHfXYDLj3i6ezAwkv31boaU0ONvs",
+    authDomain: "ilyassener-web-sitesi.firebaseapp.com",
+    projectId: "ilyassener-web-sitesi",
+    storageBucket: "ilyassener-web-sitesi.firebasestorage.app",
+    messagingSenderId: "68769914808",
+    appId: "1:68769914808:web:6a9e48d54564599920394d",
+    measurementId: "G-LWT9TQHB20"
+  };
+
+  const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const koleksiyonAdi = "gunluk_akis";
+
+  function guvenliMetin(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  window.kayitlariAl = async function () {
+    try {
+      const q = query(collection(db, koleksiyonAdi), orderBy("olusturulmaTarihi", "desc"));
+      const snap = await getDocs(q);
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch (e) {
+      console.error("Kayıtlar alınamadı:", e);
+      return [];
+    }
+  };
+
+  window.kayitlariYaz = async function (veri) {
+    const yeniKayit = { ...veri, olusturulmaTarihi: veri.olusturulmaTarihi || Date.now() };
+    const docRef = await addDoc(collection(db, koleksiyonAdi), yeniKayit);
+    return { id: docRef.id, ...yeniKayit };
+  };
+
+  window.kayitSil = async function (id) {
+    await deleteDoc(doc(db, koleksiyonAdi, id));
+  };
+
+  window.gunlukAkisCiz = async function () {
+    const liste = document.getElementById("gunlukAkisListe");
+    if (!liste) return;
+    liste.innerHTML = '<p style="color:#9aa0a6;">Yükleniyor...</p>';
+    const kayitlar = await window.kayitlariAl();
+    if (!kayitlar.length) {
+      liste.innerHTML = '<p style="color:#9aa0a6;">Henüz paylaşım yok. İlk paylaşımı siz yapın!</p>';
+      return;
+    }
+    liste.innerHTML = kayitlar.map(k => {
+      const baslik = k.baslik ? `<h4>${guvenliMetin(k.baslik)}</h4>` : '<h4>Gönderi</h4>';
+      const icerik = guvenliMetin(k.icerik || "").replace(/\n/g, "<br>");
+      const tarih = k.olusturulmaTarihi ? new Date(k.olusturulmaTarihi).toLocaleString("tr-TR") : "";
+      return `
+        <div class="card">
+          ${baslik}
+          <p style="white-space:normal;">${icerik}</p>
+          <p style="color:#9aa0a6; font-size:0.75rem; margin-top:8px;">${tarih}</p>
+          <button type="button" class="btn ghost" style="margin-top:8px;" onclick="gunlukAkisSil('${k.id}')">Sil</button>
+        </div>
+      `;
+    }).join("");
+  };
+
+  window.gunlukAkisAc = async function (odaklanForm) {
+    const panel = document.getElementById("gunluk-akis-paneli");
+    if (!panel) return;
+    panel.style.display = "block";
+    setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    await window.gunlukAkisCiz();
+    if (odaklanForm) {
+      setTimeout(() => {
+        const el = document.getElementById("gunlukAkisIcerik");
+        if (el) el.focus();
+      }, 300);
+    }
+  };
+
+  window.gunlukAkisKapat = function () {
+    const panel = document.getElementById("gunluk-akis-paneli");
+    if (panel) panel.style.display = "none";
+  };
+
+  window.gunlukAkisKaydet = async function () {
+    const baslikEl = document.getElementById("gunlukAkisBaslik");
+    const icerikEl = document.getElementById("gunlukAkisIcerik");
+    const durumEl = document.getElementById("gunlukAkisDurum");
+    if (!baslikEl || !icerikEl || !durumEl) return;
+    const baslik = baslikEl.value.trim();
+    const icerik = icerikEl.value.trim();
+    if (!icerik) {
+      durumEl.style.color = "#f28b82";
+      durumEl.textContent = "İçerik boş olamaz.";
+      return;
+    }
+    durumEl.style.color = "#7cd992";
+    durumEl.textContent = "Paylaşılıyor...";
+    try {
+      await window.kayitlariYaz({ baslik, icerik });
+      baslikEl.value = "";
+      icerikEl.value = "";
+      durumEl.textContent = "✓ Paylaşıldı.";
+      await window.gunlukAkisCiz();
+    } catch (e) {
+      console.error(e);
+      durumEl.style.color = "#f28b82";
+      durumEl.textContent = "Hata: " + (e.message || "Bilinmeyen hata");
+    }
+  };
+
+  window.gunlukAkisSil = async function (id) {
+    if (!confirm("Bu gönderiyi silmek istediğinize emin misiniz?")) return;
+    try {
+      await window.kayitSil(id);
+      await window.gunlukAkisCiz();
+    } catch (e) {
+      alert("Silinemedi: " + (e.message || "Hata"));
+    }
+  };
+
+  window.toplulukBilgi = function (baslik, aciklama, konu) {
+    if (typeof showBolumBilgi === "function") {
+      showBolumBilgi(baslik, aciklama, konu || "");
+    } else {
+      alert(baslik + "\n\n" + aciklama);
+    }
+  };
+    
+</script>
 </body>
 </html>
