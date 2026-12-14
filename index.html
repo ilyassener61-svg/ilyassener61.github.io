@@ -1849,7 +1849,108 @@ import { setDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-fires
       alert(baslik + "\n\n" + aciklama);
     }
   };
-    
+   // === FIREBASE AUTH ===
+const auth = getAuth(app);
+let mevcutKullanici = null;
+
+window.openAuthModal = function () {
+  document.getElementById("authModal").classList.add("active");
+  girisFormunuGoster();
+};
+
+window.closeAuthModal = function () {
+  document.getElementById("authModal").classList.remove("active");
+};
+
+window.kayitFormunuGoster = function () {
+  document.getElementById("girisFormu").style.display = "none";
+  document.getElementById("kayitFormu").style.display = "block";
+  document.getElementById("authModalBaslik").textContent = "Kayıt Ol";
+  document.getElementById("authModalAciklama").textContent = "Yeni bir hesap oluşturun.";
+};
+
+window.girisFormunuGoster = function () {
+  document.getElementById("girisFormu").style.display = "block";
+  document.getElementById("kayitFormu").style.display = "none";
+  document.getElementById("authModalBaslik").textContent = "Giriş Yap";
+  document.getElementById("authModalAciklama").textContent = "Topluluğa katılmak için giriş yapın veya kayıt olun.";
+};
+
+window.girisYap = async function () {
+  const email = document.getElementById("girisEmail").value.trim();
+  const sifre = document.getElementById("girisSifre").value;
+  const durum = document.getElementById("girisDurum");
+  durum.style.color = "#7cd992";
+  if (!email || !sifre) { durum.style.color = "#f28b82"; durum.textContent = "E-posta ve şifre gerekli."; return; }
+  durum.textContent = "Giriş yapılıyor...";
+  try {
+    await signInWithEmailAndPassword(auth, email, sifre);
+    durum.textContent = "✓ Giriş başarılı!";
+    setTimeout(() => closeAuthModal(), 600);
+  } catch (e) {
+    durum.style.color = "#f28b82";
+    const mesaj = e.code === "auth/invalid-credential" ? "E-posta veya şifre hatalı."
+      : e.code === "auth/user-not-found" ? "Bu e-posta ile kayıtlı kullanıcı yok."
+      : e.code === "auth/wrong-password" ? "Şifre hatalı."
+      : (e.message || "Giriş yapılamadı");
+    durum.textContent = "Hata: " + mesaj;
+  }
+};
+
+window.kayitOl = async function () {
+  const ad = document.getElementById("kayitAdSoyad").value.trim();
+  const email = document.getElementById("kayitEmail").value.trim();
+  const sifre = document.getElementById("kayitSifre").value;
+  const durum = document.getElementById("kayitDurum");
+  durum.style.color = "#f28b82";
+  if (!ad) { durum.textContent = "Ad Soyad gerekli."; return; }
+  if (!email) { durum.textContent = "E-posta gerekli."; return; }
+  if (sifre.length < 6) { durum.textContent = "Şifre en az 6 karakter olmalı."; return; }
+  durum.style.color = "#7cd992";
+  durum.textContent = "Kayıt olunuyor...";
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, sifre);
+    const uid = cred.user.uid;
+    await setDoc(doc(db, "kullanicilar", uid), {
+      uid: uid,
+      adSoyad: ad,
+      email: email,
+      olusturulmaTarihi: Date.now()
+    });
+    durum.textContent = "✓ Kayıt başarılı!";
+    setTimeout(() => closeAuthModal(), 700);
+  } catch (e) {
+    const mesaj = e.code === "auth/email-already-in-use" ? "Bu e-posta zaten kayıtlı."
+      : e.code === "auth/invalid-email" ? "Geçersiz e-posta formatı."
+      : e.code === "auth/weak-password" ? "Şifre çok zayıf. En az 6 karakter."
+      : (e.message || "Kayıt yapılamadı");
+    durum.textContent = "Hata: " + mesaj;
+  }
+};
+
+window.cikisYap = async function () {
+  if (!confirm("Çıkış yapmak istediğinize emin misiniz?")) return;
+  await signOut(auth);
+};
+
+onAuthStateChanged(auth, (user) => {
+  mevcutKullanici = user;
+  const girisBtn = document.getElementById("girisBtn");
+  const cikisBtn = document.getElementById("cikisBtn");
+  const bilgi = document.getElementById("kullaniciBilgi");
+  if (user) {
+    if (girisBtn) girisBtn.style.display = "none";
+    if (cikisBtn) cikisBtn.style.display = "block";
+    if (bilgi) {
+      bilgi.style.display = "block";
+      bilgi.textContent = "✓ Giriş yapıldı: " + user.email;
+    }
+  } else {
+    if (girisBtn) girisBtn.style.display = "block";
+    if (cikisBtn) cikisBtn.style.display = "none";
+    if (bilgi) bilgi.style.display = "none";
+  }
+}); 
 </script>
   <!-- Üyelik Modalı -->
 <div class="modal-backdrop" id="authModal" onclick="closeAuthModal()">
