@@ -1823,6 +1823,10 @@ document.addEventListener("click", function (e) {
   };
 
   window.gunlukAkisSil = async function (id) {
+    if (!document.body.classList.contains('admin-active')) {
+  alert("Bu işlem sadece yönetici modunda yapılabilir.");
+  return;
+    }
     if (!confirm("Bu gönderiyi silmek istediğinize emin misiniz?")) return;
     try {
       await window.kayitSil(id);
