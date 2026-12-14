@@ -1864,7 +1864,33 @@ import { setDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-fires
       alert("Silinemedi: " + (e.message || "Hata"));
     }
   };
-
+window.gunlukAkisBegen = async function (id) {
+  if (!mevcutKullanici) {
+    alert("Beğenmek için önce giriş yapmalısınız.");
+    return;
+  }
+  let begenilenler = JSON.parse(localStorage.getItem("ilyas_begeniler") || "[]");
+  const zatenBegenmis = begenilenler.includes(id);
+  try {
+    const kayitlar = await window.kayitlariAl();
+    const kayit = kayitlar.find(k => k.id === id);
+    if (!kayit) return;
+    let yeniSayi = Number(kayit.begeni || 0);
+    if (zatenBegenmis) {
+      yeniSayi = Math.max(0, yeniSayi - 1);
+      begenilenler = begenilenler.filter(x => x !== id);
+    } else {
+      yeniSayi = yeniSayi + 1;
+      begenilenler.push(id);
+    }
+    await updateDoc(doc(db, koleksiyonAdi, id), { begeni: yeniSayi });
+    localStorage.setItem("ilyas_begeniler", JSON.stringify(begenilenler));
+    await window.gunlukAkisCiz();
+  } catch (e) {
+    console.error("Beğeni hatası:", e);
+    alert("Beğeni kaydedilemedi: " + (e.message || "Hata"));
+  }
+};
   window.toplulukBilgi = function (baslik, aciklama, konu) {
     if (typeof showBolumBilgi === "function") {
       showBolumBilgi(baslik, aciklama, konu || "");
