@@ -1759,28 +1759,40 @@ import { setDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-fires
   };
 
   window.gunlukAkisCiz = async function () {
-    const liste = document.getElementById("gunlukAkisListe");
-    if (!liste) return;
-    liste.innerHTML = '<p style="color:#9aa0a6;">Yükleniyor...</p>';
-    const kayitlar = await window.kayitlariAl();
-    if (!kayitlar.length) {
-      liste.innerHTML = '<p style="color:#9aa0a6;">Henüz paylaşım yok. İlk paylaşımı siz yapın!</p>';
-      return;
-    }
-    liste.innerHTML = kayitlar.map(k => {
-      const baslik = k.baslik ? `<h4>${guvenliMetin(k.baslik)}</h4>` : '<h4>Gönderi</h4>';
-      const icerik = guvenliMetin(k.icerik || "").replace(/\n/g, "<br>");
-      const tarih = k.olusturulmaTarihi ? new Date(k.olusturulmaTarihi).toLocaleString("tr-TR") : "";
-      return `
-        <div class="card">
-          ${baslik}
-          <p style="white-space:normal;">${icerik}</p>
-          <p style="color:#9aa0a6; font-size:0.75rem; margin-top:8px;">${tarih}</p>
-          ${document.body.classList.contains('admin-active') ? `<button type="button" class="btn ghost" style="margin-top:8px;" onclick="gunlukAkisSil('${k.id}')">Sil</button>` : ''}
+  const liste = document.getElementById("gunlukAkisListe");
+  if (!liste) return;
+  liste.innerHTML = '<p style="color:#9aa0a6;">Yükleniyor...</p>';
+  const kayitlar = await window.kayitlariAl();
+  if (!kayitlar.length) {
+    liste.innerHTML = '<p style="color:#9aa0a6;">Henüz paylaşım yok. İlk paylaşımı siz yapın!</p>';
+    return;
+  }
+  const adminMi = document.body.classList.contains('admin-active');
+  const begenilenler = JSON.parse(localStorage.getItem("ilyas_begeniler") || "[]");
+  liste.innerHTML = kayitlar.map(k => {
+    const baslik = k.baslik ? `<h4>${guvenliMetin(k.baslik)}</h4>` : '<h4>Gönderi</h4>';
+    const icerik = guvenliMetin(k.icerik || "").replace(/\n/g, "<br>");
+    const tarih = k.olusturulmaTarihi ? new Date(k.olusturulmaTarihi).toLocaleString("tr-TR") : "";
+    const yazar = k.yazarAd ? `<p style="color:var(--accent2); font-size:0.82rem; margin-bottom:6px;">✍️ ${guvenliMetin(k.yazarAd)}</p>` : '';
+    const silBtn = adminMi
+      ? `<button type="button" class="btn ghost" style="margin-top:0;" onclick="gunlukAkisSil('${k.id}')">Sil</button>`
+      : '';
+    const begeniSayisi = Number(k.begeni || 0);
+    const benBegendim = begenilenler.includes(k.id);
+    return `
+      <div class="card">
+        ${yazar}
+        ${baslik}
+        <p style="white-space:normal;">${icerik}</p>
+        <p style="color:#9aa0a6; font-size:0.75rem; margin-top:8px;">${tarih}</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <button type="button" class="btn ghost" style="margin-top:0; ${benBegendim ? 'background:var(--accent); color:#111;' : ''}" onclick="gunlukAkisBegen('${k.id}')">👍 Beğen (${begeniSayisi})</button>
+          ${silBtn}
         </div>
-      `;
-    }).join("");
-  };
+      </div>
+    `;
+  }).join("");
+};
 
   window.gunlukAkisAc = async function (odaklanForm) {
     const panel = document.getElementById("gunluk-akis-paneli");
