@@ -1770,7 +1770,7 @@ document.addEventListener("click", function (e) {
           ${baslik}
           <p style="white-space:normal;">${icerik}</p>
           <p style="color:#9aa0a6; font-size:0.75rem; margin-top:8px;">${tarih}</p>
-          <button type="button" class="btn ghost" style="margin-top:8px;" onclick="gunlukAkisSil('${k.id}')">Sil</button>
+          ${document.body.classList.contains('admin-active') ? `<button type="button" class="btn ghost" style="margin-top:8px;" onclick="gunlukAkisSil('${k.id}')">Sil</button>` : ''}
         </div>
       `;
     }).join("");
