@@ -2091,5 +2091,44 @@ onAuthStateChanged(auth, (user) => {
   };
 })();
   </script>
+  <script>
+(function() {
+  // Modal açıldığında "Talep/Mesaj Gönder" butonunu tekrar görünür yap
+  if (typeof window.showBolumBilgi === "function") {
+    const orijinalShow = window.showBolumBilgi;
+    window.showBolumBilgi = function(...args) {
+      const btn = document.getElementById("modalIletisimBtn");
+      if (btn) btn.style.display = "";
+      return orijinalShow.apply(this, args);
+    };
+  }
+
+  // "Dinle Satın Al" tıklandığında özel bilgilendirme göster
+  if (typeof window.kitapSecenekIslem === "function") {
+    const orijinalKitapIslem = window.kitapSecenekIslem;
+    window.kitapSecenekIslem = function(kategoriEtiketi, kitapBasligi, secenekAdi, dogrudanUrl) {
+      if (secenekAdi === "Dinle Satın Al") {
+        if (typeof window.showBolumBilgi === "function") {
+          window.showBolumBilgi(
+            "🎧 Sesli Dinleme (Çok Yakında)",
+            `"${kitapBasligi}" kitabı için sesli dinleme özelliği henüz uygulamada aktif değildir. Seslendirme çalışmalarımız tamamlandığında bu bölüm hizmetinize açılacaktır.`,
+            "",
+            [
+              "Sesli dinleme seçeneği geçici olarak askıdadır.",
+              "Bu kitabı şimdilik 'E-Satış Oku Satın Al' seçeneğiyle dijital olarak okuyabilirsiniz."
+            ]
+          );
+          const btn = document.getElementById("modalIletisimBtn");
+          if (btn) btn.style.display = "none";
+        } else {
+          alert("Sesli dinleme özelliği henüz uygulamada aktif değildir.");
+        }
+        return;
+      }
+      return orijinalKitapIslem.apply(this, arguments);
+    };
+  }
+})();
+  </script>
 </body>
 </html>
