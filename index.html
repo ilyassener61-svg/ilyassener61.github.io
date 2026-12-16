@@ -2041,5 +2041,55 @@ onAuthStateChanged(auth, (user) => {
     </div>
   </div>
 </div>
+  <script>
+(function() {
+  if (typeof ESER_DETAYLARI !== "undefined") {
+    if (ESER_DETAYLARI["bestelerim"]) {
+      ESER_DETAYLARI["bestelerim"].sunoLinkleri = [
+        { baslik: "Favori Şarkıları Dinle (280+ Şarkı)", url: "https://suno.com/s/blExVRS9bSyPdYOj" },
+        { baslik: "İlâhileri Dinle (20 Eser)", url: "https://suno.com/s/OpRnuRHGxwmxAdBp" }
+      ];
+    }
+    if (ESER_DETAYLARI["cocuk-sarkilari"]) {
+      ESER_DETAYLARI["cocuk-sarkilari"].sunoLinkleri = [
+        { baslik: "Çocuk Şarkıları Listesini Dinle (28 Şarkı)", url: "https://suno.com/s/8SRSNFBfjpOR8xLf" }
+      ];
+    }
+    if (ESER_DETAYLARI["muzik"]) {
+      ESER_DETAYLARI["muzik"].sunoLinkleri = [
+        { baslik: "Yabancı Dildeki Eserleri Dinle", url: "https://suno.com/s/zokSV3eAXQIO3gyl" }
+      ];
+    }
+  }
+
+  const orijinalShow = window.showBolumBilgi;
+  window.showBolumBilgi = function(...args) {
+    const eski = document.getElementById("dinamikSunoAlani");
+    if (eski) eski.remove();
+    return orijinalShow.apply(this, args);
+  };
+
+  window.eserDetayAc = function(key) {
+    const detay = ESER_DETAYLARI[key];
+    if (!detay) return;
+    showBolumBilgi(detay.baslik, detay.aciklama, detay.konu, detay.maddeler);
+    if (detay.sunoLinkleri && detay.sunoLinkleri.length) {
+      const modal = document.getElementById("bolumModal");
+      const box = modal ? modal.querySelector(".modal-box") : null;
+      if (box) {
+        const div = document.createElement("div");
+        div.id = "dinamikSunoAlani";
+        div.style.margin = "12px 0";
+        div.innerHTML = detay.sunoLinkleri.map(s =>
+          `<a href="${s.url}" target="_blank" rel="noopener" class="btn" style="display:block; text-align:center; margin-top:8px;">🎵 ${s.baslik}</a>`
+        ).join("");
+        const actions = box.querySelector(".modal-actions");
+        if (actions) box.insertBefore(div, actions);
+        else box.appendChild(div);
+      }
+    }
+  };
+})();
+  </script>
 </body>
 </html>
