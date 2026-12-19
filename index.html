@@ -2128,6 +2128,76 @@ onAuthStateChanged(auth, (user) => {
   </script>
   <script>
 (function() {
+  // 👇 BURAYA KENDİ ÖDEME LİNKLERİNİZİ YAZIN (Shopier, Stripe, PayPal, Swish vb.)
+  const BAGIS_ODEME_LINKI = "https://odeme-linkiniz-buraya.com";
+  const KITAP_ODEME_LINKI = "https://odeme-linkiniz-buraya.com";
+  const WHATSAPP_NO = "905517309638"; // Link boşsa WhatsApp'a yönlendirir
+
+  // 1) Modal içindeki butona basıldığında doğrudan ödemeye/WhatsApp'a yönlendir
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest("#modalIletisimBtn");
+    if (!btn) return;
+
+    const tur = btn.dataset.islemTuru;
+    if (tur === "bagis" || tur === "kitap") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      if (tur === "bagis") {
+        const link = (BAGIS_ODEME_LINKI && !BAGIS_ODEME_LINKI.includes("buraya"))
+          ? BAGIS_ODEME_LINKI
+          : `https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent("Merhaba İlyas Bey, bağış yapmak istiyorum. Ödeme bilgilerini paylaşır mısınız?")}`;
+        window.open(link, "_blank");
+      } else if (tur === "kitap") {
+        const kitapAdi = btn.dataset.kitapAdi || "";
+        const secenekAdi = btn.dataset.secenekAdi || "";
+        const link = (KITAP_ODEME_LINKI && !KITAP_ODEME_LINKI.includes("buraya"))
+          ? KITAP_ODEME_LINKI
+          : `https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(`Merhaba İlyas Bey, "${kitapAdi}" kitabını (${secenekAdi}) satın almak istiyorum. Lütfen ödeme bilgilerini paylaşır mısınız?`)}`;
+        window.open(link, "_blank");
+      }
+    }
+  }, true);
+
+  // 2) Kitap satın alma seçeneklerini yakala
+  if (typeof window.kitapSecenekIslem === "function") {
+    const oncekiKitapIslem = window.kitapSecenekIslem;
+
+    window.kitapSecenekIslem = function(kategoriEtiketi, kitapBasligi, secenekAdi, ...args) {
+      if (secenekAdi === "Kitabı Satın Al" || secenekAdi === "E-Satış Oku Satın Al") {
+        const btn = document.getElementById("modalIletisimBtn");
+
+        if (typeof window.showBolumBilgi === "function") {
+          window.showBolumBilgi(
+            `📚 ${kitapBasligi} — ${secenekAdi}`,
+            `"${kitapBasligi}" (${kategoriEtiketi}) eserini satın almak üzeresiniz. Sizlere daha fazla kitap ve eser ulaştırabilmem için bu esere destek olabilirsiniz. Para Birimi: TRY (₺) • Okuma Dili: Türkçe.`,
+            `Merhaba İlyas Bey, "${kitapBasligi}" kitabını (${secenekAdi}) satın almak istiyorum. Lütfen ödeme ve teslimat bilgilerini paylaşır mısınız?`,
+            [
+              "Aşağıdaki butona tıklayarak doğrudan ödeme/sipariş sayfasına geçebilirsiniz.",
+              "Ödeme sonrası kitabınız en kısa sürede tarafınıza ulaştırılır.",
+              "Sanata ve edebiyata verdiğiniz destek için teşekkür ederim."
+            ]
+          );
+
+          if (btn) {
+            btn.style.display = "";
+            btn.textContent = "💳 Hemen Satın Al";
+            btn.dataset.islemTuru = "kitap";
+            btn.dataset.kitapAdi = kitapBasligi;
+            btn.dataset.secenekAdi = secenekAdi;
+          }
+        } else {
+          window.open(KITAP_ODEME_LINKI, "_blank");
+        }
+        return;
+      }
+
+      // "Dinle Satın Al" ve diğer seçenekler eski kodundaki gibi çalışsın
+      return oncekiKitapIslem.apply(this, arguments);
+    };
+  }
+
+  // 3) Menüdeki Abonelikler ve Bağış
   document.addEventListener("click", function(e) {
     const link = e.target.closest('a[data-page="magaza"]');
     if (!link) return;
@@ -2135,19 +2205,22 @@ onAuthStateChanged(auth, (user) => {
     e.stopPropagation();
 
     const konu = link.getAttribute("data-topic") || "";
+    const btn = document.getElementById("modalIletisimBtn");
 
-    // Talep/Mesaj Gönder butonunu görünür yap
-    const iletisimBtn = document.getElementById("modalIletisimBtn");
-    if (iletisimBtn) iletisimBtn.style.display = "";
+    if (btn) {
+      btn.style.display = "";
+      btn.textContent = "Mesaj / Talep Gönder";
+      btn.dataset.islemTuru = "";
+    }
 
     if (konu === "Abonelikler") {
       if (typeof window.showBolumBilgi === "function") {
         window.showBolumBilgi(
           "💳 Abonelikler",
           "Çalışmalarıma düzenli destek olmak için abonelik sistemi yakında aktif olacaktır.",
-          "",
+          "Merhaba İlyas Bey, abonelik ve destek hakkında bilgi almak istiyorum.",
           [
-            "Mevcut abonelik ve destek talepleriniz için 'Talep/Mesaj Gönder' butonunu kullanabilirsiniz.",
+            "Mevcut abonelik ve destek talepleriniz için 'Mesaj / Talep Gönder' butonunu kullanabilirsiniz.",
             "İlginiz ve desteğiniz için teşekkür ederim."
           ]
         );
@@ -2158,19 +2231,25 @@ onAuthStateChanged(auth, (user) => {
       if (typeof window.showBolumBilgi === "function") {
         window.showBolumBilgi(
           "🤝 Bağış ve Destek",
-          "Çalışmalarıma bağış yaparak destek olmak istediğiniz için teşekkür ederim.",
-          "Bağış ve iletişim bilgileri için lütfen mesaj gönderin.",
+          "Değerli Okur ve Dostlar, 'Kalemin Dilinden' sayfasını daha etkili sürdürebilmek, sizlere daha fazla roman, şiir, çocuk hikâyesi ve beste ulaştırabilmek için sizin desteğinize ihtiyacım var. Her bağışınız; yeni bir kitabın yazılmasına, bir hikâyenin hayat bulmasına ve bu sayfanın kesintisiz devam etmesine vesile olur.",
+          "Merhaba İlyas Bey, çalışmalarınıza bağış yapmak istiyorum. Ödeme bilgilerini paylaşır mısınız?",
           [
-            "Bağış yapmak veya bilgi almak için 'Talep/Mesaj Gönder' butonuna tıklayabilirsiniz.",
-            "Her türlü destek için şimdiden teşekkürler."
+            "Sizin katkılarınız sayesinde daha fazla eser üretip sizlere faydalı olabilirim.",
+            "Aşağıdaki '💳 Hemen Bağış Yap' butonu ile güvenli ödeme sayfasına doğrudan ulaşabilirsiniz.",
+            "Sanata ve edebiyata verdiğiniz her destek için şimdiden minnettarım."
           ]
         );
+
+        if (btn) {
+          btn.textContent = "💳 Hemen Bağış Yap";
+          btn.dataset.islemTuru = "bagis";
+        }
       } else {
-        alert("Bağış için iletişim bölümünü kullanabilirsiniz.");
+        window.open(BAGIS_ODEME_LINKI, "_blank");
       }
     }
   }, true);
 })();
-  </script>
+</script>
 </body>
 </html>
