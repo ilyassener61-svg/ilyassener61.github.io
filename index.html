@@ -2126,5 +2126,51 @@ onAuthStateChanged(auth, (user) => {
   }
 })();
   </script>
+  <script>
+(function() {
+  document.addEventListener("click", function(e) {
+    const link = e.target.closest('a[data-page="magaza"]');
+    if (!link) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const konu = link.getAttribute("data-topic") || "";
+
+    // Talep/Mesaj Gönder butonunu görünür yap
+    const iletisimBtn = document.getElementById("modalIletisimBtn");
+    if (iletisimBtn) iletisimBtn.style.display = "";
+
+    if (konu === "Abonelikler") {
+      if (typeof window.showBolumBilgi === "function") {
+        window.showBolumBilgi(
+          "💳 Abonelikler",
+          "Çalışmalarıma düzenli destek olmak için abonelik sistemi yakında aktif olacaktır.",
+          "",
+          [
+            "Mevcut abonelik ve destek talepleriniz için 'Talep/Mesaj Gönder' butonunu kullanabilirsiniz.",
+            "İlginiz ve desteğiniz için teşekkür ederim."
+          ]
+        );
+      } else {
+        alert("Abonelik talepleriniz için iletişim bölümünü kullanabilirsiniz.");
+      }
+    } else if (konu === "Bağış") {
+      if (typeof window.showBolumBilgi === "function") {
+        window.showBolumBilgi(
+          "🤝 Bağış ve Destek",
+          "Çalışmalarıma bağış yaparak destek olmak istediğiniz için teşekkür ederim.",
+          "Bağış ve iletişim bilgileri için lütfen mesaj gönderin.",
+          [
+            "Bağış yapmak veya bilgi almak için 'Talep/Mesaj Gönder' butonuna tıklayabilirsiniz.",
+            "Her türlü destek için şimdiden teşekkürler."
+          ]
+        );
+      } else {
+        alert("Bağış için iletişim bölümünü kullanabilirsiniz.");
+      }
+    }
+  }, true);
+})();
+  </script>
 </body>
 </html>
