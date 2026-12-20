@@ -1205,7 +1205,7 @@
   function eserDetayAc(key) {
   const detay = ESER_DETAYLARI[key];
   if (!detay) return;
-  if (detay.link) {
+  if (key === 'klipler' && detay.link) {
     window.location.href = detay.link;
     return;
   }
