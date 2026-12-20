@@ -1206,7 +1206,7 @@
   const detay = ESER_DETAYLARI[key];
   if (!detay) return;
   if (detay.link) {
-    window.open(detay.link, '_blank');
+    window.location.href = detay.link;
     return;
   }
   showBolumBilgi(detay.baslik, detay.aciklama, detay.konu, detay.maddeler, ...
