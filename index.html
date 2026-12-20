@@ -1203,10 +1203,14 @@
   }
 
   function eserDetayAc(key) {
-    const detay = ESER_DETAYLARI[key];
-    if (!detay) return;
-    showBolumBilgi(detay.baslik, detay.aciklama, detay.konu, detay.maddeler);
+  const detay = ESER_DETAYLARI[key];
+  if (!detay) return;
+  if (detay.link) {
+    window.open(detay.link, '_blank');
+    return;
   }
+  showBolumBilgi(detay.baslik, detay.aciklama, detay.konu, detay.maddeler, ...
+}
 
   function closeBolumModal() {
     document.getElementById('bolumModal').classList.remove('active');
