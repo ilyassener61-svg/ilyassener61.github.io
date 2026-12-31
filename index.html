@@ -1218,8 +1218,9 @@ function eserDetayAc(key) {
     );
 
     const liste = document.getElementById('modalListe');
+if (!liste) return;
 
-    liste.innerHTML = `
+liste.innerHTML = `
       <li style="list-style:none;margin:12px 0;">
         <a href="https://youtube.com/playlist?list=PLSL1No-qch2s&si=TbEIyEaRG47qqmyB"
            target="_blank"
