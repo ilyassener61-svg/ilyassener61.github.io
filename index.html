@@ -1203,22 +1203,14 @@
   }
 
 function eserDetayAc(key) {
-  const detay = ESER_DETAYLARI[key];
-  if (!detay) return;
-
-  if (key === 'klipler' && detay.link) {
-    window.location.href = detay.link;
-    return;
-  }
-
-  showBolumBilgi(
-    detay.baslik,
-    detay.aciklama,
-    detay.konu,
-    detay.maddeler
-  );
+const detay = ESER_DETAYLARI[key];
+if (!detay) return;
+if (key === 'klipler' && detay.link) {
+window.location.href = detay.link;
+return;
 }
-
+showBolumBilgi(detay.baslik, detay.aciklama, detay.konu, detay.maddeler);
+}
   function reklamTalebiAc() {
     const aciklama = "Sitede otomatik reklam yayınlama yerine reklam talepleri doğrudan size iletilir. Reklam verecek kişi iletişim formuna yönlendirilir; buradan reklam türünü, süresini ve iletişim bilgisini paylaşabilir.";
     showBolumBilgi("Reklam / Sponsorluk Talebi", aciklama, "Reklam / Sponsorluk Talebi:\n- Reklam / Tanıtım Konusu: \n- Hedef Süre / Dönem: \n- Görsel veya Bağlantı Bilgisi: ");
