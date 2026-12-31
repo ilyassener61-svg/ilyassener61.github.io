@@ -2249,7 +2249,17 @@ onAuthStateChanged(auth, (user) => {
       }
     }
   }, true);
+  })();
+</script>
 <script>
+  if (typeof window.showBolumBilgi === "function") {
+  const eskiGoster = window.showBolumBilgi;
+  window.showBolumBilgi = function(...args) {
+    const m = document.getElementById("bolumModal");
+    if (m) m.style.display = "";
+    return eskiGoster.apply(this, args);
+  };
+  }
 (function() {
   const COCUK_URL =
     "https://youtube.com/playlist?list=PLSL1No-qch2s&si=3fv6Q7t_lMfjgdp9";
