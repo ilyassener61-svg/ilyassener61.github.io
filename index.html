@@ -2251,14 +2251,17 @@ onAuthStateChanged(auth, (user) => {
   }, true);
 })();
 </script>
-
 <script>
 (function() {
   const COCUK_URL =
-    "https://youtube.com/playlist?list=PLSL1No-qch2s&si=TbEIyEaRG47qqmyB";
+    "https://youtube.com/playlist?list=PLSL1No-qch2s&si=3fv6Q7t_lMfjgdp9";
 
   const ROMAN_URL =
-    "https://youtube.com/playlist?list=PLPRzaAhD9zqo&si=6cpA63rM9URXBFm0";
+    "https://youtube.com/playlist?list=PLPRzaAhD9zqo&si=5hDkD8i8Q4BrB6KN";
+
+  function trKucuk(text) {
+    return (text || "").trim().toLocaleLowerCase("tr");
+  }
 
   function klipKartiniBul() {
     const basliklar = document.querySelectorAll(
@@ -2266,7 +2269,7 @@ onAuthStateChanged(auth, (user) => {
     );
 
     basliklar.forEach(function(baslik) {
-      if (baslik.textContent.trim().toLowerCase() !== "klipler") {
+      if (trKucuk(baslik.textContent) !== "klipler") {
         return;
       }
 
@@ -2278,7 +2281,7 @@ onAuthStateChanged(auth, (user) => {
         incele = Array.from(
           kart.querySelectorAll("button, a")
         ).find(function(el) {
-          return el.textContent.trim().toLowerCase() === "incele";
+          return trKucuk(el.textContent) === "incele";
         });
 
         if (incele) break;
@@ -2290,7 +2293,18 @@ onAuthStateChanged(auth, (user) => {
       if (!kart || !incele) return;
       if (incele.dataset.klipIslendi === "1") return;
 
-      incele.dataset.klipIslendi = "1";
+      // Eski doğrudan YouTube açan tıklamayı tamamen kaldırmak için klonla
+      const yeniIncele = incele.cloneNode(true);
+      yeniIncele.dataset.klipIslendi = "1";
+      yeniIncele.removeAttribute("href");
+      yeniIncele.removeAttribute("onclick");
+
+      if (yeniIncele.tagName.toLowerCase() === "a") {
+        yeniIncele.setAttribute("role", "button");
+        yeniIncele.style.cursor = "pointer";
+      }
+
+      incele.parentNode.replaceChild(yeniIncele, incele);
 
       const alan = document.createElement("div");
 
@@ -2306,32 +2320,40 @@ onAuthStateChanged(auth, (user) => {
         btn.textContent = simge + " " + yazi;
 
         btn.style.cssText =
-          "display:block;width:100%;box-sizing:border-box;padding:14px 10px;text-align:center;background:#202020;color:#f5d061;border:1px solid #d4af37;border-radius:10px;font-size:14px;font-weight:bold;text-decoration:none;";
+          "display:block;width:100%;box-sizing:border-box;" +
+          "padding:14px 18px;text-align:center;" +
+          "background:#242015;color:#e5b842;" +
+          "border:1.5px solid #c9a227;border-radius:12px;" +
+          "font-size:15px;font-weight:600;line-height:1.35;" +
+          "text-decoration:none;";
 
         return btn;
       }
 
       alan.appendChild(secenek(
-        "İlyas Şener Çocuk Hikâyeleri Klipleri",
+        "Çocuk Kitapları Klipleri",
         COCUK_URL,
         "🎬"
       ));
 
       alan.appendChild(secenek(
-        "İlyas Şener Roman, Şiir ve Söyleşi Klipleri",
+        "Romanlar, Şiirler ve Söyleşi Klipleri",
         ROMAN_URL,
         "🎭"
       ));
 
-      incele.insertAdjacentElement("afterend", alan);
+      yeniIncele.insertAdjacentElement("afterend", alan);
 
-      incele.addEventListener("click", function(e) {
+      yeniIncele.addEventListener("click", function(e) {
         e.preventDefault();
+        e.stopPropagation();
         e.stopImmediatePropagation();
 
         alan.style.display =
-          alan.style.display === "none" ? "flex" : "none";
-      }, true);
+          alan.style.display === "none" || !alan.style.display
+            ? "flex"
+            : "none";
+      });
     });
   }
 
@@ -2353,8 +2375,7 @@ onAuthStateChanged(auth, (user) => {
   } else {
     baslat();
   }
-
 })();
 </script>
-</body
+</body>
 </html>
