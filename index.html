@@ -2250,7 +2250,6 @@ onAuthStateChanged(auth, (user) => {
     }
   }, true);
 })();
-</script>
 <script>
 (function() {
   const COCUK_URL =
@@ -2264,23 +2263,17 @@ onAuthStateChanged(auth, (user) => {
   }
 
   function klipKartiniBul() {
-    const basliklar = document.querySelectorAll(
-      "h1, h2, h3, h4, h5, h6"
-    );
+    const basliklar = document.querySelectorAll("h1, h2, h3, h4, h5, h6");
 
     basliklar.forEach(function(baslik) {
-      if (trKucuk(baslik.textContent) !== "klipler") {
-        return;
-      }
+      if (trKucuk(baslik.textContent) !== "klipler") return;
 
       let kart = baslik.parentElement;
       let incele = null;
       let sayac = 0;
 
       while (kart && sayac < 8) {
-        incele = Array.from(
-          kart.querySelectorAll("button, a")
-        ).find(function(el) {
+        incele = Array.from(kart.querySelectorAll("button, a")).find(function(el) {
           return trKucuk(el.textContent) === "incele";
         });
 
@@ -2293,7 +2286,6 @@ onAuthStateChanged(auth, (user) => {
       if (!kart || !incele) return;
       if (incele.dataset.klipIslendi === "1") return;
 
-      // Eski doğrudan YouTube açan tıklamayı tamamen kaldırmak için klonla
       const yeniIncele = incele.cloneNode(true);
       yeniIncele.dataset.klipIslendi = "1";
       yeniIncele.removeAttribute("href");
@@ -2307,7 +2299,7 @@ onAuthStateChanged(auth, (user) => {
       incele.parentNode.replaceChild(yeniIncele, incele);
 
       const alan = document.createElement("div");
-
+      alan.dataset.klipAlan = "1";
       alan.style.cssText =
         "display:none;flex-direction:column;gap:12px;margin-top:14px;width:100%;";
 
@@ -2321,7 +2313,7 @@ onAuthStateChanged(auth, (user) => {
 
         btn.style.cssText =
           "display:block;width:100%;box-sizing:border-box;" +
-          "padding:14px 18px;text-align:center;" +
+          "margin:6px 0;padding:14px 18px;text-align:center;" +
           "background:#242015;color:#e5b842;" +
           "border:1.5px solid #c9a227;border-radius:12px;" +
           "font-size:15px;font-weight:600;line-height:1.35;" +
@@ -2342,6 +2334,23 @@ onAuthStateChanged(auth, (user) => {
         "🎭"
       ));
 
+      const kapatBtn = document.createElement("button");
+      kapatBtn.type = "button";
+      kapatBtn.textContent = "Kapat";
+      kapatBtn.style.cssText =
+        "align-self:flex-end;min-width:130px;margin-top:6px;" +
+        "padding:12px 24px;background:#242015;color:#e5b842;" +
+        "border:1.5px solid #c9a227;border-radius:12px;" +
+        "font-size:16px;font-weight:600;cursor:pointer;";
+
+      kapatBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        alan.style.display = "none";
+      });
+
+      alan.appendChild(kapatBtn);
+
       yeniIncele.insertAdjacentElement("afterend", alan);
 
       yeniIncele.addEventListener("click", function(e) {
@@ -2356,6 +2365,72 @@ onAuthStateChanged(auth, (user) => {
       });
     });
   }
+
+  /* Sayfadaki tüm "Kapat" butonlarını (Bestelerim modalı dahil) çalıştır */
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest("button, a, [role='button']");
+    if (!btn) return;
+    if (trKucuk(btn.textContent) !== "kapat") return;
+
+    const klipAlan = btn.closest("[data-klip-alan='1']");
+    if (klipAlan) {
+      e.preventDefault();
+      klipAlan.style.display = "none";
+      return;
+    }
+
+    const dialog = btn.closest("dialog");
+    if (dialog) {
+      e.preventDefault();
+      try { dialog.close(); } catch (_) {}
+      dialog.removeAttribute("open");
+      dialog.style.display = "none";
+      return;
+    }
+
+    let el = btn.parentElement;
+    let modal = null;
+    let sayac = 0;
+
+    while (el && el !== document.body && sayac < 12) {
+      const cls = (typeof el.className === "string" ? el.className : "").toLowerCase();
+      const id = (el.id || "").toLowerCase();
+      const role = (el.getAttribute("role") || "").toLowerCase();
+      const st = window.getComputedStyle(el);
+
+      if (
+        role === "dialog" ||
+        cls.includes("modal") ||
+        cls.includes("popup") ||
+        cls.includes("overlay") ||
+        id.includes("modal") ||
+        id.includes("popup") ||
+        st.position === "fixed" ||
+        (st.position === "absolute" && parseInt(st.zIndex || "0", 10) >= 10)
+      ) {
+        modal = el;
+        if (
+          st.position === "fixed" ||
+          cls.includes("overlay") ||
+          role === "dialog"
+        ) {
+          break;
+        }
+      }
+
+      el = el.parentElement;
+      sayac++;
+    }
+
+    if (modal) {
+      e.preventDefault();
+      modal.classList.remove("active", "open", "show", "visible", "is-open");
+      if (window.getComputedStyle(modal).display !== "none") {
+        modal.style.display = "none";
+      }
+      modal.setAttribute("aria-hidden", "true");
+    }
+  }, true);
 
   function baslat() {
     klipKartiniBul();
