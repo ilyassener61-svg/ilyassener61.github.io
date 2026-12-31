@@ -2251,110 +2251,71 @@ onAuthStateChanged(auth, (user) => {
   }, true);
 })();
 </script>
-
-<script>
-(function() {
-  const COCUK_URL =
-    "https://youtube.com/playlist?list=PLSL1No-qch2s&si=TbEIyEaRG47qqmyB";
-
-  const ROMAN_URL =
-    "https://youtube.com/playlist?list=PLPRzaAhD9zqo&si=6cpA63rM9URXBFm0";
-
-  function klipKartiniBul() {
-    const basliklar = document.querySelectorAll(
-      "h1, h2, h3, h4, h5, h6"
-    );
-
-    basliklar.forEach(function(baslik) {
-      if (baslik.textContent.trim().toLowerCase() !== "klipler") {
-        return;
-      }
-
-      let kart = baslik.parentElement;
-      let incele = null;
-      let sayac = 0;
-
-      while (kart && sayac < 8) {
-        incele = Array.from(
-          kart.querySelectorAll("button, a")
-        ).find(function(el) {
-          return el.textContent.trim().toLowerCase() === "incele";
-        });
-
-        if (incele) break;
-
-        kart = kart.parentElement;
-        sayac++;
-      }
-
-      if (!kart || !incele) return;
-      if (incele.dataset.klipIslendi === "1") return;
-
-      incele.dataset.klipIslendi = "1";
-
-      const alan = document.createElement("div");
-
-      alan.style.cssText =
-        "display:none;flex-direction:column;gap:12px;margin-top:14px;width:100%;";
-
-      function secenek(yazi, adres, simge) {
-        const btn = document.createElement("a");
-
-        btn.href = adres;
-        btn.target = "_blank";
-        btn.rel = "noopener noreferrer";
-        btn.textContent = simge + " " + yazi;
-
-        btn.style.cssText =
-          "display:block;width:100%;box-sizing:border-box;padding:14px 10px;text-align:center;background:#202020;color:#f5d061;border:1px solid #d4af37;border-radius:10px;font-size:14px;font-weight:bold;text-decoration:none;";
-
-        return btn;
-      }
-
-      alan.appendChild(secenek(
-        "İlyas Şener Çocuk Hikâyeleri Klipleri",
-        COCUK_URL,
-        "🎬"
-      ));
-
-      alan.appendChild(secenek(
-        "İlyas Şener Roman, Şiir ve Söyleşi Klipleri",
-        ROMAN_URL,
-        "🎭"
-      ));
-
-      incele.insertAdjacentElement("afterend", alan);
-
-      incele.addEventListener("click", function(e) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-
-        alan.style.display =
-          alan.style.display === "none" ? "flex" : "none";
-      }, true);
-    });
-  }
-
-  function baslat() {
-    klipKartiniBul();
-
-    const gozlemci = new MutationObserver(function() {
-      klipKartiniBul();
-    });
-
-    gozlemci.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", baslat);
-  } else {
-    baslat();
-  }
-
-})();
+<script>  
+(function() {  
+  const COCUK_KLIP_URL = "https://youtube.com/playlist?list=PLSL1No-qch2s&si=TbEIyEaRG47qqmyB";  
+  const ROMAN_KLIP_URL = "https://youtube.com/playlist?list=PLPRzaAhD9zqo&si=6cpA63rM9URXBFm0";  
+  
+  function butonlariEkle() {  
+    // "görsel klip paylaşımları" veya "Klipler" geçen kartları bul  
+    const tumElemanlar = document.querySelectorAll("div, section, article");  
+    tumElemanlar.forEach(function(kutu) {  
+      const metin = (kutu.innerText || "").toLowerCase();  
+      if (!metin.includes("görsel klip paylaşımları") && !metin.includes("klipler")) return;  
+      if (kutu.dataset.klipButonEklendi === "1") return;  
+  
+      // Kartın içindeki "İncele" butonunu bul  
+      const inceleBtn = Array.from(kutu.querySelectorAll("button, a")).find(function(el) {  
+        return (el.textContent || "").trim().toLowerCase() === "incele";  
+      });  
+  
+      if (!inceleBtn) return;  
+  
+      // Sadece en küçük kart kapsayıcısını seç (iç içe div'lerin hepsine eklemeyi önle)  
+      const kart = inceleBtn.parentElement;  
+      if (!kart || kart.dataset.klipButonEklendi === "1") return;  
+  
+      kart.dataset.klipButonEklendi = "1";  
+      inceleBtn.style.display = "none";  
+  
+      const kap = document.createElement("div");  
+      kap.style.cssText = "display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;";  
+  
+      const btnStil = "display:inline-flex; align-items:center; gap:6px; padding:10px 14px; border-radius:10px; border:1px solid #d4af37; background:rgba(20,20,20,0.85); color:#f5d061; font-weight:600; text-decoration:none; font-size:14px;";  
+  
+      const btnCocuk = document.createElement("a");  
+      btnCocuk.href = COCUK_KLIP_URL;  
+      btnCocuk.target = "_blank";  
+      btnCocuk.rel = "noopener";  
+      btnCocuk.style.cssText = btnStil;  
+      btnCocuk.innerHTML = "🎬 İlyas Şener Çocuk Hikâyeleri Klip";  
+  
+      const btnRoman = document.createElement("a");  
+      btnRoman.href = ROMAN_KLIP_URL;  
+      btnRoman.target = "_blank";  
+      btnRoman.rel = "noopener";  
+      btnRoman.style.cssText = btnStil;  
+      btnRoman.innerHTML = "🎭 İlyas Şener Roman, Şiir ve Söyleşi Klipleri";  
+  
+      kap.appendChild(btnCocuk);  
+      kap.appendChild(btnRoman);  
+      inceleBtn.parentElement.appendChild(kap);  
+    });  
+  }  
+  
+  // Sayfa yüklendiğinde ve menü tıklamalarında çalıştır  
+  document.addEventListener("DOMContentLoaded", butonlariEkle);  
+  document.addEventListener("click", function() {  
+    setTimeout(butonlariEkle, 300);  
+  });  
+  setTimeout(butonlariEkle, 1000);  
+  
+  // Dinamik açılan bölümler için gözlemci  
+  const gozlemci = new MutationObserver(function() {  
+    butonlariEkle();  
+  });  
+  gozlemci.observe(document.body, { childList: true, subtree: true });  
+})();  
 </script>
 </body
 </html>
