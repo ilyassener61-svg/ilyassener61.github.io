@@ -440,10 +440,20 @@
   <div class="card" data-eser-key="klipler">
     <h3>Klipler</h3>
     <img src="./resimler/1796074890056.jpg" alt="Klipler kapak" class="kitap-kapak">
+
     <p>Şiir, türkü ve şarkı sözleri için hazırlanan görsel klip paylaşımları.</p>
+
     <span class="badge">Video Klip</span><br>
+
     <button type="button" class="btn ghost" onclick="eserDetayAc('klipler')">İncele</button>
-  </div>
+
+    <a href="https://www.youtube.com/playlist?list=PLSL1No-qch2s"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="btn ghost">
+       Klipleri İzle
+    </a>
+</div>
 
   <div class="card" data-eser-key="bestelerim">
     <h3>Bestelerim</h3>
@@ -1206,40 +1216,8 @@ function eserDetayAc(key) {
   const detay = ESER_DETAYLARI[key];
   if (!detay) return;
 
-  if (key === 'klipler') {
-    showBolumBilgi(
-      "İlyas Şener Klipleri",
-      "İzlemek istediğiniz klip kategorisini seçiniz.",
-      "",
-      [
-        "🎬 Çocuk Hikâyeleri Klipleri",
-        "🎭 Roman, Şiir ve Söyleşi Klipleri"
-      ]
-    );
-
-    const liste = document.getElementById('modalListe');
-if (!liste) return;
-
-liste.innerHTML = `
-      <li style="list-style:none;margin:12px 0;">
-        <a href="https://youtube.com/playlist?list=PLSL1No-qch2s&si=TbEIyEaRG47qqmyB"
-           target="_blank"
-           rel="noopener noreferrer"
-           style="display:block;padding:14px;background:#202020;color:#f5d061;border:1px solid #d4af37;border-radius:10px;text-align:center;text-decoration:none;font-weight:bold;">
-          🎬 İlyas Şener Çocuk Hikâyeleri Klipleri
-        </a>
-      </li>
-
-      <li style="list-style:none;margin:12px 0;">
-        <a href="https://youtube.com/playlist?list=PLPRzaAhD9zqo&si=6cpA63rM9URXBFm0"
-           target="_blank"
-           rel="noopener noreferrer"
-           style="display:block;padding:14px;background:#202020;color:#f5d061;border:1px solid #d4af37;border-radius:10px;text-align:center;text-decoration:none;font-weight:bold;">
-          🎭 İlyas Şener Roman, Şiir ve Söyleşi Klipleri
-        </a>
-      </li>
-    `;
-
+  if (key === 'klipler' && detay.link) {
+    window.location.href = detay.link;
     return;
   }
 
