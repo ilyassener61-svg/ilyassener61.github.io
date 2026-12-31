@@ -2260,12 +2260,13 @@ onAuthStateChanged(auth, (user) => {
 <script>
 (function() {
   const COCUK_KLIP_URL = "https://youtube.com/playlist?list=PLSL1No-qch2s&si=TbEIyEaRG47qqmyB";
+
   const ROMAN_KLIP_URL = "https://youtube.com/playlist?list=PLPRzaAhD9zqo&si=6cpA63rM9URXBFm0";
 
   function butonlariEkle() {
-    const tumElemanlar = document.querySelectorAll("div, section, article");
+    const elemanlar = document.querySelectorAll("div, section, article");
 
-    tumElemanlar.forEach(function(kutu) {
+    elemanlar.forEach(function(kutu) {
       const metin = (kutu.innerText || "").toLowerCase();
 
       if (
@@ -2276,51 +2277,61 @@ onAuthStateChanged(auth, (user) => {
       const inceleBtn = Array.from(
         kutu.querySelectorAll("button, a")
       ).find(function(el) {
-        return (el.textContent || "").trim().toLowerCase() === "incele";
+        return el.textContent.trim().toLowerCase() === "incele";
       });
 
       if (!inceleBtn) return;
 
       const kart = inceleBtn.parentElement;
 
-      if (!kart || kart.dataset.klipButonEklendi === "1") return;
+      if (!kart || kart.dataset.klipHazir === "1") return;
 
-      kart.dataset.klipButonEklendi = "1";
-      inceleBtn.style.display = "none";
+      kart.dataset.klipHazir = "1";
 
       const kap = document.createElement("div");
 
       kap.style.cssText =
-        "display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;";
+        "display:none;flex-direction:column;gap:12px;margin-top:15px;width:100%;";
 
-      const btnStil =
-        "display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:10px;border:1px solid #d4af37;background:rgba(20,20,20,0.85);color:#f5d061;font-weight:600;text-decoration:none;font-size:14px;";
+      function secenek(metin, adres, simge) {
+        const a = document.createElement("a");
 
-      function butonOlustur(metin, url) {
-        const btn = document.createElement("a");
-        btn.href = url;
-        btn.target = "_blank";
-        btn.rel = "noopener noreferrer";
-        btn.style.cssText = btnStil;
-        btn.textContent = metin;
-        return btn;
+        a.href = adres;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = simge + " " + metin;
+
+        a.style.cssText =
+          "display:block;box-sizing:border-box;width:100%;padding:14px 12px;text-align:center;border-radius:10px;border:1px solid #d4af37;background:#202020;color:#f5d061;font-weight:600;text-decoration:none;font-size:14px;";
+
+        return a;
       }
 
       kap.appendChild(
-        butonOlustur(
-          "🎬 İlyas Şener Çocuk Hikâyeleri Klip",
-          COCUK_KLIP_URL
+        secenek(
+          "İlyas Şener Çocuk Hikâyeleri Klipleri",
+          COCUK_KLIP_URL,
+          "🎬"
         )
       );
 
       kap.appendChild(
-        butonOlustur(
-          "🎭 İlyas Şener Roman, Şiir ve Söyleşi Klipleri",
-          ROMAN_KLIP_URL
+        secenek(
+          "İlyas Şener Roman, Şiir ve Söyleşi Klipleri",
+          ROMAN_KLIP_URL,
+          "🎭"
         )
       );
 
       kart.appendChild(kap);
+
+      inceleBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        kap.style.display =
+          kap.style.display === "none" ? "flex" : "none";
+      });
     });
   }
 
@@ -2345,6 +2356,5 @@ onAuthStateChanged(auth, (user) => {
 
 })();
 </script>
-
 </body
 </html>
