@@ -442,7 +442,7 @@
     <img src="./resimler/1796074890056.jpg" alt="Klipler kapak" class="kitap-kapak">
     <p>Şiir, türkü ve şarkı sözleri için hazırlanan görsel klip paylaşımları.</p>
     <span class="badge">Video Klip</span><br>
-    <button type="button" class="btn ghost" onclick="window.location.href='https://www.youtube.com/playlist?list=PLSL1No-qch2s'">İncele</button>
+    <button type="button" class="btn ghost" onclick="eserDetayAc('klipler')">İncele</button>
   </div>
 
   <div class="card" data-eser-key="bestelerim">
@@ -1202,19 +1202,53 @@
     document.getElementById('bolumModal').classList.add('active');
   }
 
-  function eserDetayAc(key) {
+function eserDetayAc(key) {
   const detay = ESER_DETAYLARI[key];
   if (!detay) return;
-  if (key === 'klipler' && detay.link) {
-    window.location.href = detay.link;
+
+  if (key === 'klipler') {
+    showBolumBilgi(
+      "İlyas Şener Klipleri",
+      "İzlemek istediğiniz klip kategorisini seçiniz.",
+      "",
+      [
+        "🎬 Çocuk Hikâyeleri Klipleri",
+        "🎭 Roman, Şiir ve Söyleşi Klipleri"
+      ]
+    );
+
+    const liste = document.getElementById('modalListe');
+
+    liste.innerHTML = `
+      <li style="list-style:none;margin:12px 0;">
+        <a href="https://youtube.com/playlist?list=PLSL1No-qch2s&si=TbEIyEaRG47qqmyB"
+           target="_blank"
+           rel="noopener noreferrer"
+           style="display:block;padding:14px;background:#202020;color:#f5d061;border:1px solid #d4af37;border-radius:10px;text-align:center;text-decoration:none;font-weight:bold;">
+          🎬 İlyas Şener Çocuk Hikâyeleri Klipleri
+        </a>
+      </li>
+
+      <li style="list-style:none;margin:12px 0;">
+        <a href="https://youtube.com/playlist?list=PLPRzaAhD9zqo&si=6cpA63rM9URXBFm0"
+           target="_blank"
+           rel="noopener noreferrer"
+           style="display:block;padding:14px;background:#202020;color:#f5d061;border:1px solid #d4af37;border-radius:10px;text-align:center;text-decoration:none;font-weight:bold;">
+          🎭 İlyas Şener Roman, Şiir ve Söyleşi Klipleri
+        </a>
+      </li>
+    `;
+
     return;
   }
-  showBolumBilgi(detay.baslik, detay.aciklama, detay.konu, detay.maddeler);
-}
 
-  function closeBolumModal() {
-    document.getElementById('bolumModal').classList.remove('active');
-  }
+  showBolumBilgi(
+    detay.baslik,
+    detay.aciklama,
+    detay.konu,
+    detay.maddeler
+  );
+}
 
   function reklamTalebiAc() {
     const aciklama = "Sitede otomatik reklam yayınlama yerine reklam talepleri doğrudan size iletilir. Reklam verecek kişi iletişim formuna yönlendirilir; buradan reklam türünü, süresini ve iletişim bilgisini paylaşabilir.";
